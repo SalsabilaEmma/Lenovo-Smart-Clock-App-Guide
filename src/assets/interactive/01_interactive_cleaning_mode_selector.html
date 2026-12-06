@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ROPVACNIC S1 Cleaning Mode Selector</title>
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f5f8fc; --surface-2: #eaf1f9;
+    --hero-bg: #0a2540; --hero-bg-2: #123b6b;
+    --accent: #126abd; --accent-strong: #0e5494; --accent-light: #3b8ed6;
+    --accent-glow: #eaf3fc; --accent-border: #c7ddf2;
+    --blue: #126abd; --cyan: #4aa8d8; --steel: #5c778d; --cool: #a9d1e2;
+    --text: #161616; --text-dim: #4a4a4a; --text-muted: #7a746e;
+    --border: #e5e8ee;
+    --good: #2e7d32; --good-bg: #e8f5e9; --good-border: #c8e6c9;
+    --warn: #b85000; --warn-bg: #fff3e0; --warn-border: #ffe0b2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 460px; margin: 0 auto; padding-bottom: 40px; }
+
+  /* ===== Hero ===== */
+  .hero {
+    position: relative;
+    background: var(--hero-bg);
+    padding: 28px 24px 34px;
+    overflow: hidden;
+    border-radius: 0 0 24px 24px;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(74,168,216,0.28), transparent 70%);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(59,142,214,0.18);
+    color: #7fb8e8;
+    border: 1px solid rgba(59,142,214,0.4);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    color: #f2f6fb;
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.3px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .hero p {
+    color: #b7c6d8;
+    font-size: 14px;
+    max-width: 380px;
+    position: relative;
+  }
+
+  /* ===== Hero illustration ===== */
+  .hero-art {
+    margin-top: 22px;
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  .hero-art svg { display: block; width: 100%; height: auto; }
+
+  /* ===== Content ===== */
+  .content { padding: 24px 22px 0; }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+    margin: 22px 0 10px;
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  /* Pill buttons */
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    flex: 1 1 auto;
+    min-width: 64px;
+    text-align: center;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    color: var(--text-dim);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px 8px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    user-select: none;
+  }
+  .pill:hover { border-color: var(--accent-light); }
+  .pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(18,106,189,0.3);
+  }
+
+  /* Mode cards */
+  .mode-grid { display: flex; flex-direction: column; gap: 10px; }
+  .mode-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .mode-card:hover { border-color: var(--accent-light); }
+  .mode-card.active {
+    background: var(--accent-glow);
+    border-color: var(--accent);
+  }
+  .mode-ico {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .mode-card.active .mode-ico { border-color: var(--accent); background: #fff; }
+  .mode-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .mode-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 1px; }
+
+  /* Button */
+  .btn-calc {
+    display: block;
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent-light), var(--accent-strong));
+    color: #ffffff;
+    border: none;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    padding: 16px;
+    border-radius: 14px;
+    cursor: pointer;
+    margin: 18px 0 6px;
+    box-shadow: 0 8px 20px rgba(18,106,189,0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-calc:active { transform: scale(0.98); box-shadow: 0 4px 12px rgba(18,106,189,0.25); }
+
+  /* ===== Result ===== */
+  .result { display: none; margin-top: 18px; }
+  .result.show { display: block; animation: fadeUp 0.45s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-hero {
+    background: linear-gradient(135deg, var(--hero-bg), var(--hero-bg-2));
+    border-radius: 16px;
+    padding: 22px 20px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    color: #f2f6fb;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+  }
+  .result-ico {
+    width: 64px; height: 64px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+    flex-shrink: 0;
+  }
+  .result-info { flex: 1; }
+  .result-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .result-sub { font-size: 12.5px; color: #b7c6d8; line-height: 1.45; }
+
+  .result-rows { margin-top: 14px; }
+  .rrow {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin-bottom: 8px;
+  }
+  .rrow-label { font-size: 13px; color: var(--text-dim); font-weight: 600; }
+  .rrow-value { font-size: 14px; font-weight: 800; color: var(--text); text-align: right; max-width: 58%; }
+
+  .note {
+    background: var(--accent-glow);
+    border: 1px solid var(--accent-border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #123b6b;
+    margin-top: 12px;
+  }
+  .note strong { font-weight: 800; }
+
+  .footer-note {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 24px;
+    padding: 0 16px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <span class="hero-badge">Interactive Tool</span>
+      <h1>Cleaning Mode Selector</h1>
+      <p>Match your floor and debris to the right suction level and mop water stage on the S1.</p>
+      <div class="hero-art">
+        <svg viewBox="0 0 412 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Robot vacuum with suction swirl and water droplet">
+          <defs>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#123b6b"/>
+              <stop offset="1" stop-color="#0a2540"/>
+            </linearGradient>
+            <linearGradient id="blueBand" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3b8ed6"/>
+              <stop offset="1" stop-color="#126abd"/>
+            </linearGradient>
+          </defs>
+          <rect width="412" height="170" fill="url(#bgGrad)"/>
+          <polygon points="0,0 210,0 118,170 0,170" fill="url(#blueBand)" opacity="0.9"/>
+          <circle cx="360" cy="30" r="60" fill="none" stroke="#5c778d" stroke-width="2" opacity="0.5"/>
+          <circle cx="360" cy="30" r="44" fill="none" stroke="#a9d1e2" stroke-width="2" opacity="0.4"/>
+          <g transform="translate(246,28)">
+            <circle cx="60" cy="60" r="54" fill="#eaf3fc"/>
+            <circle cx="60" cy="60" r="54" fill="none" stroke="#126abd" stroke-width="3"/>
+            <circle cx="60" cy="60" r="33" fill="none" stroke="#a9d1e2" stroke-width="2"/>
+            <circle cx="48" cy="48" r="7" fill="#3b8ed6"/>
+            <circle cx="72" cy="48" r="7" fill="#4aa8d8"/>
+            <circle cx="60" cy="62" r="5" fill="#0a2540"/>
+            <path d="M60 20 A40 40 0 0 1 100 60" fill="none" stroke="#3b8ed6" stroke-width="3" stroke-linecap="round"/>
+            <path d="M60 27 A33 33 0 0 1 93 60" fill="none" stroke="#4aa8d8" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(124,116)">
+            <path d="M0 0 C8 12 16 12 16 20 C16 27 9 32 0 32 C-9 32 -16 27 -16 20 C-16 12 -8 12 0 0 Z" fill="#4aa8d8"/>
+          </g>
+          <g transform="translate(156,128)">
+            <path d="M0 0 C5 8 10 8 10 13 C10 17 6 20 0 20 C-6 20 -10 17 -10 13 C-10 8 -5 8 0 0 Z" fill="#3b8ed6"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="section-label">1 · Primary floor type</div>
+      <div class="card">
+        <div class="pills" id="floorPills">
+          <button class="pill active" data-floor="hardwood">Hardwood</button>
+          <button class="pill" data-floor="tile">Tile</button>
+          <button class="pill" data-floor="carpet">Low-pile carpet</button>
+          <button class="pill" data-floor="mixed">Mixed</button>
+        </div>
+      </div>
+
+      <div class="section-label">2 · Main debris</div>
+      <div class="card">
+        <div class="mode-grid" id="debrisCards">
+          <div class="mode-card active" data-debris="dust">
+            <div class="mode-ico">🌫️</div>
+            <div>
+              <div class="mode-title">Dust &amp; daily debris</div>
+              <div class="mode-sub">Fine dust, hair, light everyday build-up</div>
+            </div>
+          </div>
+          <div class="mode-card" data-debris="pet">
+            <div class="mode-ico">🐾</div>
+            <div>
+              <div class="mode-title">Pet hair</div>
+              <div class="mode-sub">Clumped fur, dander, shedding season</div>
+            </div>
+          </div>
+          <div class="mode-card" data-debris="crumbs">
+            <div class="mode-ico">🍞</div>
+            <div>
+              <div class="mode-title">Crumbs &amp; food bits</div>
+              <div class="mode-sub">Kitchen mess, snacks, tracked-in grit</div>
+            </div>
+          </div>
+          <div class="mode-card" data-debris="stains">
+            <div class="mode-ico">💧</div>
+            <div>
+              <div class="mode-title">Light stains &amp; footprints</div>
+              <div class="mode-sub">Mop-friendly residue on hard floors</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-calc" id="showBtn">Show my mode</button>
+
+      <div class="result" id="result">
+        <div class="result-hero">
+          <div class="result-ico" id="resultIco">🌀</div>
+          <div class="result-info">
+            <div class="result-title" id="resultTitle">Standard suction</div>
+            <div class="result-sub" id="resultSub">Stage 2 water · everyday maintenance</div>
+          </div>
+        </div>
+
+        <div class="result-rows">
+          <div class="rrow">
+            <span class="rrow-label">Suction mode</span>
+            <span class="rrow-value" id="rSuction">Standard suction</span>
+          </div>
+          <div class="rrow">
+            <span class="rrow-label">Mop water stage</span>
+            <span class="rrow-value" id="rWater">Stage 2</span>
+          </div>
+          <div class="rrow">
+            <span class="rrow-label">Floor type</span>
+            <span class="rrow-value" id="rFloor">Hardwood</span>
+          </div>
+          <div class="rrow">
+            <span class="rrow-label">Main debris</span>
+            <span class="rrow-value" id="rDebris">Dust &amp; daily debris</span>
+          </div>
+        </div>
+
+        <div class="note" id="rNote">
+          <strong>Why:</strong> Light daily dust needs less airflow, and hardwood dries fast on a low water stage.
+        </div>
+      </div>
+
+      <p class="footer-note">Independent, unofficial guide — not affiliated with ROPVACNIC.</p>
+    </div>
+  </div>
+
+<script>
+  (function () {
+    function $id(id) { return document.getElementById(id); }
+
+    var floor = "hardwood";
+    var debris = "dust";
+
+    var FLOOR_LABEL = {
+      hardwood: "Hardwood", tile: "Tile", carpet: "Low-pile carpet", mixed: "Mixed"
+    };
+    var DEBRIS_LABEL = {
+      dust: "Dust & daily debris", pet: "Pet hair", crumbs: "Crumbs & food bits", stains: "Light stains & footprints"
+    };
+
+    var SUCTION = {
+      dust:   { label: "Low / Quiet suction",        why: "Fine dust and light hair need far less airflow — quiet mode is gentler on the battery and just as effective for surface debris." },
+      stains: { label: "Low / Quiet suction",        why: "Footprints and light stains are a mopping job more than a suction job — keep airflow low and let a slightly higher water stage do the work." },
+      crumbs: { label: "Standard suction",           why: "Crumbs and food bits need a bit more pull to lift off the floor, but you don't need full 5200Pa for them." },
+      pet:    { label: "Max suction · 5200 Pa",      why: "Pet hair clings and mats — max suction is what actually pulls it up, especially as a combined vacuum + mop pass." }
+    };
+
+    var STAGES = {
+      "1": "lightest — moisture-sensitive floors",
+      "2": "light-moderate — everyday maintenance",
+      "3": "moderate — normal residue",
+      "4": "heaviest — grout & sticky spots"
+    };
+
+    var WATER = {
+      hardwood: { dust: "1", stains: "1", crumbs: "1", pet: "2" },
+      tile:     { dust: "2", stains: "3", crumbs: "2", pet: "3" },
+      carpet:   { dust: "0", stains: "0", crumbs: "0", pet: "0" },
+      mixed:    { dust: "2", stains: "3", crumbs: "2", pet: "3" }
+    };
+
+    var ICO = { dust: "🌫️", pet: "🐾", crumbs: "🍞", stains: "💧" };
+
+    var floorEl = $id("floorPills");
+    var debrisEl = $id("debrisCards");
+
+    if (floorEl) {
+      var pills = floorEl.querySelectorAll(".pill");
+      pills.forEach(function (p) {
+        p.addEventListener("click", function () {
+          pills.forEach(function (x) { x.classList.remove("active"); });
+          p.classList.add("active");
+          floor = p.getAttribute("data-floor");
+        });
+      });
+    }
+
+    if (debrisEl) {
+      var cards = debrisEl.querySelectorAll(".mode-card");
+      cards.forEach(function (c) {
+        c.addEventListener("click", function () {
+          cards.forEach(function (x) { x.classList.remove("active"); });
+          c.classList.add("active");
+          debris = c.getAttribute("data-debris");
+        });
+      });
+    }
+
+    var btn = $id("showBtn");
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var s = SUCTION[debris];
+        if (!s) { return; }
+        var stageKey = WATER[floor][debris];
+        var isCarpet = floor === "carpet";
+        var waterLabel = isCarpet ? "Vacuum only — skip mopping" : ("Stage " + stageKey);
+
+        var ico = $id("resultIco");
+        var title = $id("resultTitle");
+        var sub = $id("resultSub");
+        var rS = $id("rSuction");
+        var rW = $id("rWater");
+        var rF = $id("rFloor");
+        var rD = $id("rDebris");
+        var note = $id("rNote");
+
+        if (ico) { ico.textContent = ICO[debris]; }
+        if (title) { title.textContent = s.label; }
+        if (sub) {
+          sub.textContent = isCarpet
+            ? "Vacuum-only pass · low-pile carpet"
+            : ("Stage " + stageKey + " water · " + (STAGES[stageKey] || ""));
+        }
+        if (rS) { rS.textContent = s.label; }
+        if (rW) { rW.textContent = waterLabel; }
+        if (rF) { rF.textContent = FLOOR_LABEL[floor]; }
+        if (rD) { rD.textContent = DEBRIS_LABEL[debris]; }
+        if (note) {
+          var why = s.why;
+          if (isCarpet) {
+            why += " Low-pile carpet doesn't need mopping — keep the water tank off and run vacuum-only.";
+          }
+          note.innerHTML = "<strong>Why:</strong> " + why;
+        }
+
+        var result = $id("result");
+        if (result) {
+          result.classList.add("show");
+          result.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+  })();
+</script>
+</body>
+</html>

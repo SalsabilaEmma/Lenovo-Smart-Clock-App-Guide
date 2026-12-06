@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ROPVACNIC S1 Battery Runtime Estimator</title>
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f5f8fc; --surface-2: #eaf1f9;
+    --hero-bg: #0a2540; --hero-bg-2: #123b6b;
+    --accent: #126abd; --accent-strong: #0e5494; --accent-light: #3b8ed6;
+    --accent-glow: #eaf3fc; --accent-border: #c7ddf2;
+    --blue: #126abd; --cyan: #4aa8d8; --steel: #5c778d; --cool: #a9d1e2;
+    --text: #161616; --text-dim: #4a4a4a; --text-muted: #7a746e;
+    --border: #e5e8ee;
+    --good: #2e7d32; --good-bg: #e8f5e9; --good-border: #c8e6c9;
+    --warn: #b85000; --warn-bg: #fff3e0; --warn-border: #ffe0b2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 460px; margin: 0 auto; padding-bottom: 40px; }
+
+  .hero {
+    position: relative;
+    background: var(--hero-bg);
+    padding: 28px 24px 34px;
+    overflow: hidden;
+    border-radius: 0 0 24px 24px;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(74,168,216,0.28), transparent 70%);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(59,142,214,0.18);
+    color: #7fb8e8;
+    border: 1px solid rgba(59,142,214,0.4);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    color: #f2f6fb;
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.3px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .hero p {
+    color: #b7c6d8;
+    font-size: 14px;
+    max-width: 380px;
+    position: relative;
+  }
+
+  .hero-art {
+    margin-top: 22px;
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  .hero-art svg { display: block; width: 100%; height: auto; }
+
+  .content { padding: 24px 22px 0; }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+    margin: 22px 0 10px;
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    flex: 1 1 auto;
+    min-width: 64px;
+    text-align: center;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    color: var(--text-dim);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px 8px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    user-select: none;
+  }
+  .pill:hover { border-color: var(--accent-light); }
+  .pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(18,106,189,0.3);
+  }
+
+  .mode-grid { display: flex; flex-direction: column; gap: 10px; }
+  .mode-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .mode-card:hover { border-color: var(--accent-light); }
+  .mode-card.active { background: var(--accent-glow); border-color: var(--accent); }
+  .mode-ico {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .mode-card.active .mode-ico { border-color: var(--accent); background: #fff; }
+  .mode-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .mode-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 1px; }
+
+  .btn-calc {
+    display: block;
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent-light), var(--accent-strong));
+    color: #ffffff;
+    border: none;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    padding: 16px;
+    border-radius: 14px;
+    cursor: pointer;
+    margin: 18px 0 6px;
+    box-shadow: 0 8px 20px rgba(18,106,189,0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-calc:active { transform: scale(0.98); box-shadow: 0 4px 12px rgba(18,106,189,0.25); }
+
+  .result { display: none; margin-top: 18px; }
+  .result.show { display: block; animation: fadeUp 0.45s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-hero {
+    background: linear-gradient(135deg, var(--hero-bg), var(--hero-bg-2));
+    border-radius: 16px;
+    padding: 22px 20px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    color: #f2f6fb;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+  }
+  .gauge { flex-shrink: 0; position: relative; width: 108px; height: 108px; }
+  .gauge svg { transform: rotate(-90deg); }
+  .gauge-track { fill: none; stroke: rgba(255,255,255,0.12); stroke-width: 10; }
+  .gauge-fill {
+    fill: none; stroke: var(--accent-light); stroke-width: 10; stroke-linecap: round;
+    stroke-dasharray: 264; stroke-dashoffset: 264;
+    transition: stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1);
+  }
+  .gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .gauge-num { font-size: 24px; font-weight: 800; line-height: 1; }
+  .gauge-unit { font-size: 10.5px; color: #b7c6d8; margin-top: 2px; }
+  .result-info { flex: 1; }
+  .result-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .result-sub { font-size: 12.5px; color: #b7c6d8; line-height: 1.45; }
+
+  .result-rows { margin-top: 14px; }
+  .rrow {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin-bottom: 8px;
+  }
+  .rrow-label { font-size: 13px; color: var(--text-dim); font-weight: 600; }
+  .rrow-value { font-size: 14px; font-weight: 800; color: var(--text); text-align: right; max-width: 55%; }
+
+  .note {
+    background: var(--accent-glow);
+    border: 1px solid var(--accent-border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #123b6b;
+    margin-top: 12px;
+  }
+  .note strong { font-weight: 800; }
+
+  .warn-box {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-left: 4px solid var(--warn);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #6d3d00;
+    margin-top: 12px;
+  }
+  .warn-box strong { font-weight: 800; }
+
+  .footer-note {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 24px;
+    padding: 0 16px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <span class="hero-badge">Calculator</span>
+      <h1>Battery Runtime Estimator</h1>
+      <p>Estimate how much floor the 4400mAh S1 covers per charge — and whether your home needs a second pass.</p>
+      <div class="hero-art">
+        <svg viewBox="0 0 412 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Battery with charge gauge">
+          <defs>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#123b6b"/>
+              <stop offset="1" stop-color="#0a2540"/>
+            </linearGradient>
+            <linearGradient id="blueBand" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3b8ed6"/>
+              <stop offset="1" stop-color="#126abd"/>
+            </linearGradient>
+          </defs>
+          <rect width="412" height="170" fill="url(#bgGrad)"/>
+          <polygon points="0,0 206,0 116,170 0,170" fill="url(#blueBand)" opacity="0.9"/>
+          <circle cx="356" cy="30" r="58" fill="none" stroke="#5c778d" stroke-width="2" opacity="0.5"/>
+          <circle cx="356" cy="30" r="42" fill="none" stroke="#a9d1e2" stroke-width="2" opacity="0.4"/>
+          <g transform="translate(236,38)">
+            <rect x="0" y="8" width="112" height="56" rx="12" fill="#eaf3fc"/>
+            <rect x="0" y="8" width="112" height="56" rx="12" fill="none" stroke="#126abd" stroke-width="3"/>
+            <rect x="112" y="24" width="10" height="24" rx="4" fill="#a9d1e2"/>
+            <rect x="12" y="20" width="72" height="32" rx="6" fill="#4aa8d8"/>
+            <rect x="84" y="20" width="16" height="32" rx="4" fill="#3b8ed6"/>
+            <path d="M30 36 h20" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(60,84)">
+            <rect x="0" y="0" width="14" height="10" rx="3" fill="#4aa8d8"/>
+            <rect x="0" y="14" width="14" height="10" rx="3" fill="#3b8ed6"/>
+            <rect x="0" y="28" width="14" height="10" rx="3" fill="#126abd"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="section-label">1 · Approximate home size</div>
+      <div class="card">
+        <div class="pills" id="homePills">
+          <button class="pill active" data-home="studio">Studio / 1BR</button>
+          <button class="pill" data-home="2br">2BR</button>
+          <button class="pill" data-home="3br">3BR+</button>
+        </div>
+      </div>
+
+      <div class="section-label">2 · Suction mode you use</div>
+      <div class="card">
+        <div class="mode-grid" id="suctionCards">
+          <div class="mode-card" data-suction="light">
+            <div class="mode-ico">🔇</div>
+            <div>
+              <div class="mode-title">Light / Quiet</div>
+              <div class="mode-sub">Lowest airflow, longest runtime</div>
+            </div>
+          </div>
+          <div class="mode-card active" data-suction="standard">
+            <div class="mode-ico">⚡</div>
+            <div>
+              <div class="mode-title">Standard</div>
+              <div class="mode-sub">Balanced power and runtime</div>
+            </div>
+          </div>
+          <div class="mode-card" data-suction="max">
+            <div class="mode-ico">💪</div>
+            <div>
+              <div class="mode-title">Max (5200 Pa)</div>
+              <div class="mode-sub">Highest suction, shortest runtime</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-calc" id="calcBtn">Estimate coverage</button>
+
+      <div class="result" id="result">
+        <div class="result-hero">
+          <div class="gauge">
+            <svg width="108" height="108">
+              <circle class="gauge-track" cx="54" cy="54" r="42"></circle>
+              <circle class="gauge-fill" id="gaugeFill" cx="54" cy="54" r="42"></circle>
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-num" id="gaugeNum">1000</div>
+              <div class="gauge-unit">sq ft / charge</div>
+            </div>
+          </div>
+          <div class="result-info">
+            <div class="result-title" id="resultTitle">Coverage per charge</div>
+            <div class="result-sub" id="resultSub">Standard suction · 2BR home</div>
+          </div>
+        </div>
+
+        <div class="result-rows">
+          <div class="rrow">
+            <span class="rrow-label">Estimated runtime</span>
+            <span class="rrow-value" id="rRuntime">100 min</span>
+          </div>
+          <div class="rrow">
+            <span class="rrow-label">Your home size</span>
+            <span class="rrow-value" id="rHome">≈ 1,000 sq ft</span>
+          </div>
+          <div class="rrow">
+            <span class="rrow-label">Charges for full home</span>
+            <span class="rrow-value" id="rCycles">1 full cycle</span>
+          </div>
+        </div>
+
+        <div class="note" id="rNote">
+          <strong>Good news:</strong> One charge should cover your home in a single pass.
+        </div>
+
+        <div class="warn-box">
+          <strong>Auto-return:</strong> The S1 automatically heads back to base when the battery drops below 20% — no manual intervention needed. Larger homes may need more than one cycle; the robot resumes after recharging in most cases (verify in app settings).
+        </div>
+      </div>
+
+      <p class="footer-note">Independent, unofficial guide — not affiliated with ROPVACNIC.</p>
+    </div>
+  </div>
+
+<script>
+  (function () {
+    function $id(id) { return document.getElementById(id); }
+
+    var home = "studio";
+    var suction = "standard";
+
+    var HOME = {
+      studio: { label: "Studio / 1BR", sqft: 600,  disp: "≈ 600 sq ft" },
+      "2br":  { label: "2BR",          sqft: 1000, disp: "≈ 1,000 sq ft" },
+      "3br":  { label: "3BR+",         sqft: 1500, disp: "≈ 1,500 sq ft" }
+    };
+
+    var SUCTION = {
+      light:    { label: "Light / Quiet",   runtime: 130, coverage: 1300 },
+      standard: { label: "Standard",        runtime: 100, coverage: 1000 },
+      max:      { label: "Max (5200 Pa)",   runtime: 70,  coverage: 700 }
+    };
+
+    var homeEl = $id("homePills");
+    var suctionEl = $id("suctionCards");
+
+    if (homeEl) {
+      var pills = homeEl.querySelectorAll(".pill");
+      pills.forEach(function (p) {
+        p.addEventListener("click", function () {
+          pills.forEach(function (x) { x.classList.remove("active"); });
+          p.classList.add("active");
+          home = p.getAttribute("data-home");
+        });
+      });
+    }
+
+    if (suctionEl) {
+      var cards = suctionEl.querySelectorAll(".mode-card");
+      cards.forEach(function (c) {
+        c.addEventListener("click", function () {
+          cards.forEach(function (x) { x.classList.remove("active"); });
+          c.classList.add("active");
+          suction = c.getAttribute("data-suction");
+        });
+      });
+    }
+
+    var btn = $id("calcBtn");
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var h = HOME[home];
+        var s = SUCTION[suction];
+        if (!h || !s) { return; }
+
+        var charges = Math.max(1, Math.ceil(h.sqft / s.coverage));
+        var cycleLabel = charges === 1 ? "1 full cycle" : (charges + " charge cycles");
+        var coveredFrac = Math.min(1, s.coverage / h.sqft);
+
+        var gnum = $id("gaugeNum");
+        var gfill = $id("gaugeFill");
+        var title = $id("resultTitle");
+        var sub = $id("resultSub");
+        var rR = $id("rRuntime");
+        var rH = $id("rHome");
+        var rC = $id("rCycles");
+        var note = $id("rNote");
+
+        if (gnum) { gnum.textContent = s.coverage.toLocaleString(); }
+        if (gfill) {
+          var circumference = 2 * Math.PI * 42;
+          var frac = Math.min(1, s.coverage / 1600);
+          gfill.style.strokeDasharray = circumference;
+          gfill.style.strokeDashoffset = circumference * (1 - frac);
+        }
+        if (title) { title.textContent = "Coverage per charge"; }
+        if (sub) { sub.textContent = s.label + " · " + h.label + " home"; }
+        if (rR) { rR.textContent = "≈ " + s.runtime + " min"; }
+        if (rH) { rH.textContent = h.disp; }
+        if (rC) { rC.textContent = cycleLabel; }
+        if (note) {
+          if (charges === 1) {
+            note.innerHTML = "<strong>Good news:</strong> One charge should cover your home in a single pass. You're within the S1's comfortable single-cycle range.";
+          } else if (charges === 2) {
+            note.innerHTML = "<strong>Heads up:</strong> Your home is slightly larger than one charge covers, so expect <strong>2 cycles</strong> for a full clean. The robot auto-returns below 20% and resumes after recharging in most cases.";
+          } else {
+            note.innerHTML = "<strong>Plan for multiple passes:</strong> At max suction on a " + h.label + " home, you're likely looking at <strong>" + charges + " cycles</strong>. Consider standard or light suction for everyday runs, and save max for targeted deep cleans.";
+          }
+        }
+
+        var result = $id("result");
+        if (result) {
+          result.classList.add("show");
+          result.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+  })();
+</script>
+</body>
+</html>

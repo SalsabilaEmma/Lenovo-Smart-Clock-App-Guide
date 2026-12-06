@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ROPVACNIC S1 Water Tank Stage Guide</title>
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f5f8fc; --surface-2: #eaf1f9;
+    --hero-bg: #0a2540; --hero-bg-2: #123b6b;
+    --accent: #126abd; --accent-strong: #0e5494; --accent-light: #3b8ed6;
+    --accent-glow: #eaf3fc; --accent-border: #c7ddf2;
+    --blue: #126abd; --cyan: #4aa8d8; --steel: #5c778d; --cool: #a9d1e2;
+    --text: #161616; --text-dim: #4a4a4a; --text-muted: #7a746e;
+    --border: #e5e8ee;
+    --good: #2e7d32; --good-bg: #e8f5e9; --good-border: #c8e6c9;
+    --warn: #b85000; --warn-bg: #fff3e0; --warn-border: #ffe0b2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 460px; margin: 0 auto; padding-bottom: 40px; }
+
+  .hero {
+    position: relative;
+    background: var(--hero-bg);
+    padding: 28px 24px 34px;
+    overflow: hidden;
+    border-radius: 0 0 24px 24px;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(74,168,216,0.28), transparent 70%);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(59,142,214,0.18);
+    color: #7fb8e8;
+    border: 1px solid rgba(59,142,214,0.4);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    color: #f2f6fb;
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.3px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .hero p {
+    color: #b7c6d8;
+    font-size: 14px;
+    max-width: 380px;
+    position: relative;
+  }
+
+  .hero-art {
+    margin-top: 22px;
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  .hero-art svg { display: block; width: 100%; height: auto; }
+
+  .content { padding: 24px 22px 0; }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+    margin: 22px 0 10px;
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    flex: 1 1 auto;
+    min-width: 64px;
+    text-align: center;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    color: var(--text-dim);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px 8px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    user-select: none;
+  }
+  .pill:hover { border-color: var(--accent-light); }
+  .pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(18,106,189,0.3);
+  }
+
+  .mode-grid { display: flex; flex-direction: column; gap: 10px; }
+  .mode-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .mode-card:hover { border-color: var(--accent-light); }
+  .mode-card.active { background: var(--accent-glow); border-color: var(--accent); }
+  .mode-ico {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .mode-card.active .mode-ico { border-color: var(--accent); background: #fff; }
+  .mode-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .mode-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 1px; }
+
+  .btn-calc {
+    display: block;
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent-light), var(--accent-strong));
+    color: #ffffff;
+    border: none;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    padding: 16px;
+    border-radius: 14px;
+    cursor: pointer;
+    margin: 18px 0 6px;
+    box-shadow: 0 8px 20px rgba(18,106,189,0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-calc:active { transform: scale(0.98); box-shadow: 0 4px 12px rgba(18,106,189,0.25); }
+
+  .result { display: none; margin-top: 18px; }
+  .result.show { display: block; animation: fadeUp 0.45s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-hero {
+    background: linear-gradient(135deg, var(--hero-bg), var(--hero-bg-2));
+    border-radius: 16px;
+    padding: 22px 20px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    color: #f2f6fb;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+  }
+  .gauge { flex-shrink: 0; position: relative; width: 104px; height: 104px; }
+  .gauge svg { transform: rotate(-90deg); }
+  .gauge-track { fill: none; stroke: rgba(255,255,255,0.12); stroke-width: 10; }
+  .gauge-fill {
+    fill: none; stroke: var(--accent-light); stroke-width: 10; stroke-linecap: round;
+    stroke-dasharray: 264; stroke-dashoffset: 264;
+    transition: stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1);
+  }
+  .gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .gauge-num { font-size: 30px; font-weight: 800; line-height: 1; }
+  .gauge-unit { font-size: 11px; color: #b7c6d8; margin-top: 2px; }
+  .result-info { flex: 1; }
+  .result-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .result-sub { font-size: 12.5px; color: #b7c6d8; line-height: 1.45; }
+
+  .result-rows { margin-top: 14px; }
+  .rrow {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin-bottom: 8px;
+  }
+  .rrow-label { font-size: 13px; color: var(--text-dim); font-weight: 600; }
+  .rrow-value { font-size: 14px; font-weight: 800; color: var(--text); text-align: right; max-width: 55%; }
+
+  .note {
+    background: var(--accent-glow);
+    border: 1px solid var(--accent-border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #123b6b;
+    margin-top: 12px;
+  }
+  .note strong { font-weight: 800; }
+
+  .footer-note {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 24px;
+    padding: 0 16px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <span class="hero-badge">Interactive Tool</span>
+      <h1>Water Tank Stage Guide</h1>
+      <p>Find the right 1–4 water stage for your floor material and stain level.</p>
+      <div class="hero-art">
+        <svg viewBox="0 0 412 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Water tank with droplets and stage bars">
+          <defs>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#123b6b"/>
+              <stop offset="1" stop-color="#0a2540"/>
+            </linearGradient>
+            <linearGradient id="blueBand" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3b8ed6"/>
+              <stop offset="1" stop-color="#126abd"/>
+            </linearGradient>
+          </defs>
+          <rect width="412" height="170" fill="url(#bgGrad)"/>
+          <polygon points="0,0 208,0 116,170 0,170" fill="url(#blueBand)" opacity="0.9"/>
+          <circle cx="360" cy="30" r="58" fill="none" stroke="#5c778d" stroke-width="2" opacity="0.5"/>
+          <circle cx="360" cy="30" r="42" fill="none" stroke="#a9d1e2" stroke-width="2" opacity="0.4"/>
+          <g transform="translate(238,28)">
+            <rect x="0" y="14" width="104" height="88" rx="14" fill="#eaf3fc"/>
+            <rect x="0" y="14" width="104" height="88" rx="14" fill="none" stroke="#126abd" stroke-width="3"/>
+            <rect x="12" y="26" width="80" height="40" rx="8" fill="#4aa8d8" opacity="0.55"/>
+            <path d="M20 26 h64" stroke="#0a2540" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+            <rect x="30" y="74" width="44" height="8" rx="4" fill="#5c778d"/>
+          </g>
+          <g transform="translate(90,52)">
+            <path d="M0 0 C8 12 16 12 16 20 C16 27 9 32 0 32 C-9 32 -16 27 -16 20 C-16 12 -8 12 0 0 Z" fill="#4aa8d8"/>
+          </g>
+          <g transform="translate(126,78)">
+            <path d="M0 0 C5 8 10 8 10 13 C10 17 6 20 0 20 C-6 20 -10 17 -10 13 C-10 8 -5 8 0 0 Z" fill="#3b8ed6"/>
+          </g>
+          <g transform="translate(60,84)">
+            <rect x="0" y="0" width="14" height="10" rx="3" fill="#4aa8d8"/>
+            <rect x="0" y="14" width="14" height="10" rx="3" fill="#3b8ed6"/>
+            <rect x="0" y="28" width="14" height="10" rx="3" fill="#126abd"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="section-label">1 · Floor material</div>
+      <div class="card">
+        <div class="pills" id="floorPills">
+          <button class="pill active" data-floor="hardwood">Hardwood</button>
+          <button class="pill" data-floor="tile">Tile</button>
+          <button class="pill" data-floor="laminate">Laminate</button>
+          <button class="pill" data-floor="vinyl">Vinyl</button>
+        </div>
+      </div>
+
+      <div class="section-label">2 · Stain / residue level</div>
+      <div class="card">
+        <div class="mode-grid" id="stainCards">
+          <div class="mode-card active" data-stain="light">
+            <div class="mode-ico">✨</div>
+            <div>
+              <div class="mode-title">Light dust</div>
+              <div class="mode-sub">Surface dust and daily footprints</div>
+            </div>
+          </div>
+          <div class="mode-card" data-stain="normal">
+            <div class="mode-ico">🧹</div>
+            <div>
+              <div class="mode-title">Normal residue</div>
+              <div class="mode-sub">Everyday dirt, regular foot traffic</div>
+            </div>
+          </div>
+          <div class="mode-card" data-stain="sticky">
+            <div class="mode-ico">🍯</div>
+            <div>
+              <div class="mode-title">Light sticky spots</div>
+              <div class="mode-sub">Dried spills, grout film, tacky patches</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-calc" id="showBtn">Show my water stage</button>
+
+      <div class="result" id="result">
+        <div class="result-hero">
+          <div class="gauge">
+            <svg width="104" height="104">
+              <circle class="gauge-track" cx="52" cy="52" r="42"></circle>
+              <circle class="gauge-fill" id="gaugeFill" cx="52" cy="52" r="42"></circle>
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-num" id="gaugeNum">1</div>
+              <div class="gauge-unit">of 4 stages</div>
+            </div>
+          </div>
+          <div class="result-info">
+            <div class="result-title" id="resultTitle">Stage 1 — lightest</div>
+            <div class="result-sub" id="resultSub">Hardwood · light dust</div>
+          </div>
+        </div>
+
+        <div class="result-rows">
+          <div class="rrow">
+            <span class="rrow-label">Floor material</span>
+            <span class="rrow-value" id="rFloor">Hardwood</span>
+          </div>
+          <div class="rrow">
+            <span class="rrow-label">Stain level</span>
+            <span class="rrow-value" id="rStain">Light dust</span>
+          </div>
+        </div>
+
+        <div class="note" id="rNote">
+          <strong>Why:</strong> Stage 1 is the lightest flow — ideal for moisture-sensitive hardwood and a quick-dry finish.
+        </div>
+      </div>
+
+      <p class="footer-note">Independent, unofficial guide — not affiliated with ROPVACNIC.</p>
+    </div>
+  </div>
+
+<script>
+  (function () {
+    function $id(id) { return document.getElementById(id); }
+
+    var floor = "hardwood";
+    var stain = "light";
+
+    var FLOOR_LABEL = { hardwood: "Hardwood", tile: "Tile", laminate: "Laminate", vinyl: "Vinyl" };
+    var STAIN_LABEL = { light: "Light dust", normal: "Normal residue", sticky: "Light sticky spots" };
+
+    var STAGE_LABEL = {
+      "1": "Stage 1 — lightest",
+      "2": "Stage 2 — light-moderate",
+      "3": "Stage 3 — moderate",
+      "4": "Stage 4 — heaviest"
+    };
+
+    var DATA = {
+      hardwood: {
+        light:  { stage: "1", why: "Hardwood is moisture-sensitive, so Stage 1 keeps the flow light and the floor quick-drying. The S1's mop is for maintenance, not soaking." },
+        normal: { stage: "1", why: "Hardwood shouldn't get more than a light pass — Stage 1 lifts daily residue without leaving standing moisture on the wood." },
+        sticky: { stage: "2", why: "Sticky spots on hardwood need a touch more water, but stay at Stage 2 — going higher risks moisture damage on real wood." }
+      },
+      tile: {
+        light:  { stage: "2", why: "Tile handles water well, and Stage 2 gives a light-moderate flow that's enough for surface dust without puddling on grout." },
+        normal: { stage: "3", why: "Normal foot traffic on tile benefits from Stage 3 — a moderate flow that lifts everyday dirt without being excessive." },
+        sticky: { stage: "4", why: "Grout film and sticky spots call for Stage 4, the heaviest flow — tile is the one surface that tolerates maximum water." }
+      },
+      laminate: {
+        light:  { stage: "2", why: "Laminate tolerates moderate moisture, so Stage 2 is safe for light dust while keeping the floor from getting too wet." },
+        normal: { stage: "2", why: "Stage 2 covers everyday laminate maintenance — enough water for normal residue, still within laminate's moisture tolerance." },
+        sticky: { stage: "3", why: "For sticky spots on laminate, Stage 3 gives extra water, but be careful — laminate can warp if it stays wet, so avoid Stage 4." }
+      },
+      vinyl: {
+        light:  { stage: "2", why: "Vinyl is water-resistant and dries fast, so Stage 2 comfortably handles light dust without leaving streaks." },
+        normal: { stage: "2", why: "Stage 2 is the everyday sweet spot for vinyl — it lifts normal residue and dries quickly on the sealed surface." },
+        sticky: { stage: "3", why: "Vinyl can take Stage 3 for sticky patches. It's water-resistant, so a heavier flow is safe — just not puddles." }
+      }
+    };
+
+    var floorEl = $id("floorPills");
+    var stainEl = $id("stainCards");
+
+    if (floorEl) {
+      var pills = floorEl.querySelectorAll(".pill");
+      pills.forEach(function (p) {
+        p.addEventListener("click", function () {
+          pills.forEach(function (x) { x.classList.remove("active"); });
+          p.classList.add("active");
+          floor = p.getAttribute("data-floor");
+        });
+      });
+    }
+
+    if (stainEl) {
+      var cards = stainEl.querySelectorAll(".mode-card");
+      cards.forEach(function (c) {
+        c.addEventListener("click", function () {
+          cards.forEach(function (x) { x.classList.remove("active"); });
+          c.classList.add("active");
+          stain = c.getAttribute("data-stain");
+        });
+      });
+    }
+
+    var btn = $id("showBtn");
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var d = DATA[floor][stain];
+        if (!d) { return; }
+        var stage = d.stage;
+
+        var gnum = $id("gaugeNum");
+        var gfill = $id("gaugeFill");
+        var title = $id("resultTitle");
+        var sub = $id("resultSub");
+        var rF = $id("rFloor");
+        var rS = $id("rStain");
+        var note = $id("rNote");
+
+        if (gnum) { gnum.textContent = stage; }
+        if (gfill) {
+          var circumference = 2 * Math.PI * 42;
+          var frac = parseInt(stage, 10) / 4;
+          gfill.style.strokeDasharray = circumference;
+          gfill.style.strokeDashoffset = circumference * (1 - frac);
+        }
+        if (title) { title.textContent = STAGE_LABEL[stage]; }
+        if (sub) { sub.textContent = FLOOR_LABEL[floor] + " · " + STAIN_LABEL[stain].toLowerCase(); }
+        if (rF) { rF.textContent = FLOOR_LABEL[floor]; }
+        if (rS) { rS.textContent = STAIN_LABEL[stain]; }
+        if (note) { note.innerHTML = "<strong>Why:</strong> " + d.why; }
+
+        var result = $id("result");
+        if (result) {
+          result.classList.add("show");
+          result.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+  })();
+</script>
+</body>
+</html>

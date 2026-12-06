@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ROPVACNIC S1 Connection Troubleshooter</title>
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f5f8fc; --surface-2: #eaf1f9;
+    --hero-bg: #0a2540; --hero-bg-2: #123b6b;
+    --accent: #126abd; --accent-strong: #0e5494; --accent-light: #3b8ed6;
+    --accent-glow: #eaf3fc; --accent-border: #c7ddf2;
+    --blue: #126abd; --cyan: #4aa8d8; --steel: #5c778d; --cool: #a9d1e2;
+    --text: #161616; --text-dim: #4a4a4a; --text-muted: #7a746e;
+    --border: #e5e8ee;
+    --good: #2e7d32; --good-bg: #e8f5e9; --good-border: #c8e6c9;
+    --warn: #b85000; --warn-bg: #fff3e0; --warn-border: #ffe0b2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 460px; margin: 0 auto; padding-bottom: 40px; }
+
+  .hero {
+    position: relative;
+    background: var(--hero-bg);
+    padding: 28px 24px 34px;
+    overflow: hidden;
+    border-radius: 0 0 24px 24px;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(74,168,216,0.28), transparent 70%);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(59,142,214,0.18);
+    color: #7fb8e8;
+    border: 1px solid rgba(59,142,214,0.4);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    color: #f2f6fb;
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.3px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .hero p {
+    color: #b7c6d8;
+    font-size: 14px;
+    max-width: 380px;
+    position: relative;
+  }
+
+  .hero-art {
+    margin-top: 22px;
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  .hero-art svg { display: block; width: 100%; height: auto; }
+
+  .content { padding: 24px 22px 0; }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+    margin: 22px 0 10px;
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .symptom-grid { display: flex; flex-direction: column; gap: 10px; }
+  .symptom {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .symptom:hover { border-color: var(--accent-light); }
+  .symptom.active { background: var(--accent-glow); border-color: var(--accent); }
+  .symptom-ico {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .symptom.active .symptom-ico { border-color: var(--accent); }
+  .symptom-title { font-size: 14.5px; font-weight: 700; color: var(--text); }
+  .symptom-sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+
+  .fix { display: none; margin-top: 14px; }
+  .fix.show { display: block; animation: fadeUp 0.4s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fix-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--accent);
+    border-radius: 14px;
+    padding: 18px 16px;
+  }
+  .fix-title { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 14px; }
+  .steps { list-style: none; counter-reset: step; }
+  .steps li {
+    position: relative;
+    padding-left: 40px;
+    margin-bottom: 13px;
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .steps li:last-child { margin-bottom: 0; }
+  .steps li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 0; top: 0;
+    width: 28px; height: 28px;
+    background: var(--accent);
+    color: #ffffff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .steps li strong { font-weight: 800; color: var(--text); }
+
+  .support {
+    background: var(--accent-glow);
+    border: 1px solid var(--accent-border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #123b6b;
+    margin-top: 14px;
+  }
+  .support strong { font-weight: 800; }
+  .support a { color: var(--accent-strong); font-weight: 700; text-decoration: underline; }
+
+  .takeaways {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .takeaways h3 { font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+  .takeaways ul { list-style: none; }
+  .takeaways li {
+    font-size: 13.5px;
+    color: var(--text-dim);
+    padding-left: 20px;
+    position: relative;
+    margin-bottom: 7px;
+  }
+  .takeaways li:last-child { margin-bottom: 0; }
+  .takeaways li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  .info-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 12px;
+  }
+  .info-box strong { font-weight: 800; color: var(--text); }
+
+  .footer-note {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 24px;
+    padding: 0 16px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <span class="hero-badge">Decision Tree</span>
+      <h1>Connection Troubleshooter</h1>
+      <p>Pick the symptom you're seeing and get the exact fix for your S1's Wi-Fi setup.</p>
+      <div class="hero-art">
+        <svg viewBox="0 0 412 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wi-Fi signal, phone and robot pairing">
+          <defs>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#123b6b"/>
+              <stop offset="1" stop-color="#0a2540"/>
+            </linearGradient>
+            <linearGradient id="blueBand" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3b8ed6"/>
+              <stop offset="1" stop-color="#126abd"/>
+            </linearGradient>
+          </defs>
+          <rect width="412" height="170" fill="url(#bgGrad)"/>
+          <polygon points="0,0 204,0 114,170 0,170" fill="url(#blueBand)" opacity="0.9"/>
+          <circle cx="356" cy="30" r="58" fill="none" stroke="#5c778d" stroke-width="2" opacity="0.5"/>
+          <circle cx="356" cy="30" r="42" fill="none" stroke="#a9d1e2" stroke-width="2" opacity="0.4"/>
+          <g transform="translate(46,46)">
+            <rect width="84" height="84" rx="16" fill="#eaf3fc"/>
+            <circle cx="42" cy="42" r="12" fill="#4aa8d8"/>
+            <path d="M18 26 A28 28 0 0 1 66 26" fill="none" stroke="#126abd" stroke-width="4" stroke-linecap="round"/>
+            <path d="M12 16 A36 36 0 0 1 72 16" fill="none" stroke="#a9d1e2" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="42" cy="66" r="4" fill="#0a2540"/>
+          </g>
+          <g transform="translate(160,46)">
+            <rect width="84" height="84" rx="16" fill="#f5f8fc"/>
+            <rect x="20" y="12" width="44" height="70" rx="10" fill="none" stroke="#126abd" stroke-width="3"/>
+            <rect x="28" y="40" width="28" height="10" rx="3" fill="#3b8ed6"/>
+          </g>
+          <g transform="translate(274,46)">
+            <rect width="84" height="84" rx="16" fill="#f5f8fc"/>
+            <circle cx="42" cy="38" r="26" fill="#eaf1f9" stroke="#126abd" stroke-width="3"/>
+            <circle cx="42" cy="38" r="8" fill="#0a2540"/>
+            <circle cx="52" cy="28" r="6" fill="#3b8ed6"/>
+            <circle cx="32" cy="28" r="6" fill="#4aa8d8"/>
+            <rect x="30" y="70" width="24" height="6" rx="3" fill="#5c778d"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="takeaways">
+        <h3>Before you start</h3>
+        <ul>
+          <li>The S1 connects on 2.4GHz Wi-Fi only.</li>
+          <li>Pairing = power 5s, then power + HOME together 5s.</li>
+          <li>The green light flashing means network mode is active.</li>
+          <li>Official help lives at a.smart321.com/ropvacnicsmart.</li>
+        </ul>
+      </div>
+
+      <div class="section-label">1 · What's going wrong?</div>
+      <div class="card">
+        <div class="symptom-grid" id="symptomGrid">
+          <div class="symptom active" data-sym="pairing">
+            <div class="symptom-ico">💡</div>
+            <div>
+              <div class="symptom-title">Pairing won't flash green</div>
+              <div class="symptom-sub">The green light never flashes when I hold the buttons</div>
+            </div>
+          </div>
+          <div class="symptom" data-sym="appfind">
+            <div class="symptom-ico">📱</div>
+            <div>
+              <div class="symptom-title">App can't find the robot</div>
+              <div class="symptom-sub">ROPVACNIC Smart doesn't show the S1</div>
+            </div>
+          </div>
+          <div class="symptom" data-sym="wifi">
+            <div class="symptom-ico">📶</div>
+            <div>
+              <div class="symptom-title">Wi-Fi keeps failing</div>
+              <div class="symptom-sub">Connection drops during setup</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fix" id="fix">
+        <div class="fix-card">
+          <div class="fix-title" id="fixTitle">Fix the pairing sequence</div>
+          <ol class="steps" id="fixSteps">
+            <li>Press and hold the <strong>power button for 5 seconds</strong> to power the robot on first.</li>
+            <li>Then long-press <strong>BOTH the power and HOME buttons together</strong> for the full 5 seconds.</li>
+            <li>Watch for the <strong>green light to flash</strong> — that means network mode is active and the app can now find it.</li>
+          </ol>
+        </div>
+        <div class="support" id="fixSupport">
+          <strong>Still stuck?</strong> See the in-package APP Instruction sheet or visit <a href="https://a.smart321.com/ropvacnicsmart" rel="noopener">a.smart321.com/ropvacnicsmart</a> for the official setup walkthrough.
+        </div>
+      </div>
+
+      <div class="info-box">
+        <strong>The green light is your signal.</strong> A flashing green light means the S1 has entered network mode and is ready to pair. If it never appears, go back to the pairing sequence and hold both buttons together for the full 5 seconds — pressing them separately or too briefly is the most common cause of a failed setup.
+      </div>
+
+      <div class="section-label">Full pairing sequence</div>
+      <div class="card">
+        <ol class="steps">
+          <li>Press and hold the <strong>power button for 5 seconds</strong> to power the robot on.</li>
+          <li>Long-press <strong>power + HOME together for 5 seconds</strong> until the green light flashes.</li>
+          <li>Connect your phone to the <strong>2.4GHz Wi-Fi</strong> network.</li>
+          <li>Add the S1 robot in the <strong>ROPVACNIC Smart</strong> app.</li>
+        </ol>
+      </div>
+
+      <div class="info-box">
+        <strong>2.4GHz, not 5GHz.</strong> The S1 is a 2.4GHz-only device. If your phone is on a 5GHz network during setup, the robot and phone can't see each other — switch the phone to 2.4GHz, or create a dedicated 2.4GHz SSID, before retrying.
+      </div>
+
+      <div class="takeaways">
+        <h3>Quick diagnosis at a glance</h3>
+        <ul>
+          <li>No green flash → redo power + HOME together for 5s.</li>
+          <li>App can't see it → phone must be on 2.4GHz.</li>
+          <li>Wi-Fi drops → split 2.4GHz into its own SSID.</li>
+          <li>All three fixed → re-run the pairing sequence.</li>
+        </ul>
+      </div>
+
+      <div class="section-label">Verify it worked</div>
+      <div class="takeaways">
+        <h3>After the app connects</h3>
+        <ul>
+          <li>Tap Start in the app and watch the S1 respond.</li>
+          <li>Press the remote Clean button as a backup test.</li>
+          <li>Try a voice command if you linked Alexa or Google.</li>
+          <li>Confirm the robot shows "online" on the app home screen.</li>
+        </ul>
+      </div>
+
+      <div class="info-box">
+        <strong>One more thing:</strong> If the S1 pairs but the app still won't control it, check that the robot isn't too far from the router — a weak 2.4GHz signal at the far edge of your home can cause dropouts even after a successful setup. Moving the base closer to the router during first-time setup usually fixes it.
+      </div>
+
+      <div class="info-box">
+        <strong>Make sure it's the right app.</strong> "ROPVACNIC Smart" is a free download on both Google Play and the Apple App Store. Be careful to install the ROPVACNIC app specifically — not a similarly named generic robot-vacuum app — before you start pairing, or the S1 won't show up.
+      </div>
+
+      <p class="footer-note">Independent, unofficial guide — not affiliated with ROPVACNIC.</p>
+    </div>
+  </div>
+
+<script>
+  (function () {
+    function $id(id) { return document.getElementById(id); }
+
+    var DATA = {
+      pairing: {
+        title: "Fix the pairing sequence",
+        steps: [
+          "Press and hold the <strong>power button for 5 seconds</strong> to power the robot on first.",
+          "Then long-press <strong>BOTH the power and HOME buttons together</strong> for the full 5 seconds.",
+          "Watch for the <strong>green light to flash</strong> — that means network mode is active and the app can now find it."
+        ]
+      },
+      appfind: {
+        title: "Help the app find the robot",
+        steps: [
+          "Confirm your phone is on <strong>2.4GHz Wi-Fi specifically</strong> — not 5GHz. The S1 is 2.4GHz-focused.",
+          "<strong>Fully close and restart</strong> the ROPVACNIC Smart app.",
+          "Re-run the pairing sequence (power 5s, then <strong>power + HOME together 5s</strong>) and retry."
+        ]
+      },
+      wifi: {
+        title: "Stop Wi-Fi from dropping",
+        steps: [
+          "Check your router — if it <strong>combines 2.4GHz and 5GHz under one network name</strong>, the S1 may get confused.",
+          "<strong>Create a separate 2.4GHz SSID</strong> specifically for setup.",
+          "Reconnect your phone to that 2.4GHz network and add the robot again."
+        ]
+      }
+    };
+
+    var grid = $id("symptomGrid");
+
+    function render(key) {
+      var d = DATA[key];
+      if (!d) { return; }
+      var title = $id("fixTitle");
+      var steps = $id("fixSteps");
+
+      if (title) { title.textContent = d.title; }
+      if (steps) {
+        steps.innerHTML = d.steps.map(function (s) {
+          return "<li>" + s + "</li>";
+        }).join("");
+      }
+
+      var fix = $id("fix");
+      if (fix) {
+        fix.classList.remove("show");
+        void fix.offsetWidth;
+        fix.classList.add("show");
+      }
+    }
+
+    if (grid) {
+      var rows = grid.querySelectorAll(".symptom");
+      rows.forEach(function (r) {
+        r.addEventListener("click", function () {
+          rows.forEach(function (x) { x.classList.remove("active"); });
+          r.classList.add("active");
+          render(r.getAttribute("data-sym"));
+        });
+      });
+    }
+
+    render("pairing");
+  })();
+</script>
+</body>
+</html>

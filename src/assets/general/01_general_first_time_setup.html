@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ROPVACNIC S1 First Time Setup Guide</title>
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f5f8fc; --surface-2: #eaf1f9;
+    --hero-bg: #0a2540; --hero-bg-2: #123b6b;
+    --accent: #126abd; --accent-strong: #0e5494; --accent-light: #3b8ed6;
+    --accent-glow: #eaf3fc; --accent-border: #c7ddf2;
+    --blue: #126abd; --cyan: #4aa8d8; --steel: #5c778d; --cool: #a9d1e2;
+    --text: #161616; --text-dim: #4a4a4a; --text-muted: #7a746e;
+    --border: #e5e8ee;
+    --good: #2e7d32; --good-bg: #e8f5e9; --good-border: #c8e6c9;
+    --warn: #b85000; --warn-bg: #fff3e0; --warn-border: #ffe0b2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 460px; margin: 0 auto; padding-bottom: 40px; }
+
+  /* ===== Hero ===== */
+  .hero {
+    position: relative;
+    background: linear-gradient(160deg, var(--hero-bg-2) 0%, var(--hero-bg) 72%);
+    padding: 28px 24px 34px;
+    overflow: hidden;
+    border-radius: 0 0 24px 24px;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 230px; height: 230px;
+    background: radial-gradient(circle, rgba(74,168,216,0.35), transparent 70%);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(74,168,216,0.18);
+    color: var(--cyan);
+    border: 1px solid rgba(74,168,216,0.4);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    color: #f2f7fc;
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.3px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .hero p {
+    color: #b9cde2;
+    font-size: 14px;
+    max-width: 380px;
+    position: relative;
+  }
+
+  .hero-art {
+    margin-top: 22px;
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  .hero-art svg { display: block; width: 100%; height: auto; }
+
+  /* ===== Content ===== */
+  .content { padding: 24px 22px 0; }
+
+  h2 {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    margin: 26px 0 10px;
+    color: var(--text);
+  }
+  p.body {
+    font-size: 15px;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+  p.body strong { color: var(--text); }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 22px 0 4px;
+  }
+
+  .takeaways {
+    background: var(--accent-glow);
+    border: 1px solid var(--accent-border);
+    border-radius: 14px;
+    padding: 16px 16px 12px;
+    margin: 18px 0;
+  }
+  .takeaways-header {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+    margin-bottom: 10px;
+  }
+  .takeaways-list { list-style: none; }
+  .takeaways-list li {
+    padding: 6px 0 6px 14px;
+    border-left: 2px solid var(--accent);
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-bottom: 2px;
+  }
+
+  .tip {
+    background: var(--good-bg);
+    border: 1px solid var(--good-border);
+    border-left: 4px solid var(--good);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    color: #1b3a1d;
+    margin: 14px 0;
+  }
+  .tip strong { font-weight: 800; }
+
+  .warn-box {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-left: 4px solid var(--warn);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    color: #6d3d00;
+    margin: 14px 0;
+  }
+  .warn-box strong { font-weight: 800; }
+
+  .community {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 16px 0;
+  }
+  .community-header {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+    margin-bottom: 8px;
+  }
+  .community-quote { font-size: 14px; color: var(--text-dim); font-style: italic; line-height: 1.55; }
+  .community-source { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+
+  ol.steps { list-style: none; counter-reset: step; margin: 12px 0; }
+  ol.steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 12px 0 12px 44px;
+    border-bottom: 1px solid var(--border);
+  }
+  ol.steps li:last-child { border-bottom: none; }
+  ol.steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0; top: 12px;
+    width: 30px; height: 30px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ol.steps li .s-title { font-weight: 700; font-size: 14.5px; color: var(--text); }
+  ol.steps li .s-body { font-size: 13.5px; color: var(--text-dim); margin-top: 2px; }
+
+  .product-photo {
+    margin: 18px 0;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #ffffff;
+  }
+  .product-photo img { display: block; width: 100%; height: auto; }
+  .product-photo figcaption {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 8px 12px;
+    line-height: 1.45;
+  }
+
+  .spec-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 14px 0;
+    font-size: 13.5px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .spec-table th {
+    background: var(--surface-2);
+    color: var(--text);
+    text-align: left;
+    font-weight: 700;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11.5px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  .spec-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .spec-table tr:last-child td { border-bottom: none; }
+  .spec-table td:first-child { font-weight: 600; color: var(--text); }
+
+  .footer-note {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 26px;
+    padding: 0 12px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <span class="hero-badge">General Guide</span>
+      <h1>Set Up Your ROPVACNIC S1 in About 10 Minutes</h1>
+      <p>Unbox, place the base, charge, and pair with the ROPVACNIC Smart app — with the exact button sequence most people get wrong.</p>
+      <div class="hero-art">
+        <svg viewBox="0 0 412 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Setup flow: robot on charging base, Wi-Fi signal, and phone">
+          <defs>
+            <linearGradient id="gBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#123b6b"/>
+              <stop offset="1" stop-color="#0a2540"/>
+            </linearGradient>
+            <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3b8ed6"/>
+              <stop offset="1" stop-color="#126abd"/>
+            </linearGradient>
+          </defs>
+          <rect width="412" height="170" fill="url(#gBg)"/>
+          <circle cx="360" cy="22" r="60" fill="none" stroke="#4aa8d8" stroke-width="2" opacity="0.4"/>
+          <!-- Charging base -->
+          <rect x="18" y="126" width="104" height="12" rx="4" fill="#0e5494"/>
+          <rect x="30" y="138" width="80" height="8" rx="3" fill="#0a2540"/>
+          <rect x="62" y="118" width="16" height="8" rx="2" fill="#4aa8d8"/>
+          <!-- Robot -->
+          <circle cx="70" cy="96" r="30" fill="url(#gBlue)"/>
+          <circle cx="70" cy="96" r="22" fill="#0e5494"/>
+          <circle cx="70" cy="96" r="10" fill="#4aa8d8"/>
+          <!-- Green status flash -->
+          <circle cx="70" cy="52" r="5" fill="#4caf50"/>
+          <circle cx="70" cy="52" r="9" fill="#4caf50" opacity="0.3"/>
+          <!-- Wi-Fi arcs -->
+          <g stroke="#a9d1e2" stroke-width="3" fill="none" stroke-linecap="round">
+            <path d="M196 96 A26 26 0 0 1 236 70"/>
+            <path d="M206 96 A40 40 0 0 1 250 56"/>
+            <path d="M216 96 A54 54 0 0 1 264 42"/>
+          </g>
+          <circle cx="196" cy="96" r="5" fill="#4aa8d8"/>
+          <!-- Phone -->
+          <g transform="translate(300,34)">
+            <rect x="0" y="0" width="56" height="100" rx="10" fill="#eaf1f9"/>
+            <rect x="5" y="5" width="46" height="90" rx="7" fill="#0a2540"/>
+            <rect x="12" y="14" width="32" height="6" rx="3" fill="#3b8ed6"/>
+            <rect x="12" y="26" width="24" height="5" rx="2.5" fill="#4aa8d8" opacity="0.7"/>
+            <rect x="12" y="36" width="32" height="5" rx="2.5" fill="#4aa8d8" opacity="0.5"/>
+            <circle cx="28" cy="62" r="12" fill="none" stroke="#4caf50" stroke-width="3"/>
+            <path d="M23 62 L27 66 L34 57" fill="none" stroke="#4caf50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="takeaways">
+        <div class="takeaways-header">📌 Key Takeaways</div>
+        <ul class="takeaways-list">
+          <li>The box includes <strong>10 items</strong> — robot, mop pad holder, charging base, power adapter, water tank, mopping cloth, HEPA filter, side brushes, cleaning brush, and remote.</li>
+          <li>Pairing is a <strong>two-step button combo</strong>: hold power 5s, then power + HOME together 5s until the green light flashes.</li>
+          <li>The S1 needs <strong>2.4 GHz Wi-Fi</strong> — 5 GHz support is not confirmed, so use a 2.4 GHz network.</li>
+          <li>You end up with <strong>three independent controls</strong> to test: the app, the physical remote, and Alexa/Google voice.</li>
+        </ul>
+      </div>
+
+      <p class="body">The ROPVACNIC S1 is a robot vacuum and mop combo with <strong>5200 Pa suction</strong>, an ultra-slim <strong>2.99-inch profile</strong>, and a <strong>4400 mAh</strong> battery. Setup takes most people about 10 minutes — the only genuinely tricky part is the Wi-Fi pairing button sequence, and that's exactly what this guide walks through first.</p>
+
+      <figure class="product-photo">
+        <img src="https://m.media-amazon.com/images/I/611nS4G21fL._AC_SL1500_.jpg" alt="ROPVACNIC S1 robot vacuum with app and mop module" loading="lazy"><figcaption>ROPVACNIC S1 — robot, companion app, and mop module, ready for first-time setup. Image: ROPVACNIC/Amazon.</figcaption>
+      </figure>
+
+      <h2>What's in the box</h2>
+      <p class="body">Before you power anything on, lay out the contents and confirm all <strong>10 items</strong> are present:</p>
+      <ul class="takeaways-list">
+        <li>ROPVACNIC S1 robot vacuum cleaner</li>
+        <li>Mop pad holder and mopping cloth</li>
+        <li>Charging base + power adapter</li>
+        <li>Removable water tank</li>
+        <li>HEPA filter, side brushes, and cleaning brush</li>
+        <li>Physical remote control + user manual</li>
+      </ul>
+
+      <h2>Step-by-step setup</h2>
+      <ol class="steps">
+        <li>
+          <div class="s-title">Place the charging base</div>
+          <div class="s-body">Put it against a wall with clear space on both sides and directly in front. The robot needs an unobstructed approach path to dock reliably.</div>
+        </li>
+        <li>
+          <div class="s-title">Connect power and charge</div>
+          <div class="s-body">Plug the adapter into the base, then set the robot on it. Let it charge fully before the first run — the contacts are on the underside and self-align when docked.</div>
+        </li>
+        <li>
+          <div class="s-title">Download ROPVACNIC Smart</div>
+          <div class="s-body">Get it from Google Play or the App Store, create an account, and follow the in-app prompts. It's the dedicated companion app — not a shared platform.</div>
+        </li>
+        <li>
+          <div class="s-title">Enter pairing mode</div>
+          <div class="s-body">Press and hold the <strong>power</strong> button for 5 seconds, then long-press <strong>power + HOME together</strong> for 5 seconds until the green light flashes rapidly.</div>
+        </li>
+        <li>
+          <div class="s-title">Connect to 2.4 GHz Wi-Fi</div>
+          <div class="s-body">Select your 2.4 GHz network (not 5 GHz) and enter the password. If your router combines both bands under one name, split out a 2.4 GHz SSID for setup.</div>
+        </li>
+        <li>
+          <div class="s-title">Add the S1 in the app</div>
+          <div class="s-body">The app scans for the robot, then adds it to your device list. You're now ready to clean.</div>
+        </li>
+        <li>
+          <div class="s-title">Test all three controls</div>
+          <div class="s-body">Start a cycle from the app, press the remote's <strong>Clean</strong> button, and (if set up) try an Alexa or Google voice command. All three should work independently.</div>
+        </li>
+      </ol>
+
+      <div class="section-label">Quick Reference</div>
+      <table class="spec-table">
+        <tr><th>Spec</th><th>Value</th></tr>
+        <tr><td>Suction power</td><td>5200 Pa</td></tr>
+        <tr><td>Height / diameter</td><td>2.99 in / 12 in</td></tr>
+        <tr><td>Battery</td><td>4400 mAh</td></tr>
+        <tr><td>Auto-return</td><td>Below 20% battery</td></tr>
+        <tr><td>Wi-Fi</td><td>2.4 GHz</td></tr>
+        <tr><td>MSRP</td><td>$109.99</td></tr>
+      </table>
+
+      <div class="tip">
+        <strong>Charge first, run second.</strong> Give the S1 a full charge before its first cleaning cycle. It auto-returns to the base when the battery drops below 20%, but a topped-up start makes the first mapping/cleaning pass smoother.
+      </div>
+
+      <div class="warn-box">
+        <strong>Pairing mistake to avoid:</strong> the most common error is tapping the buttons separately or too briefly. Hold <strong>power + HOME together</strong> for the full 5 seconds and watch for the <strong>green flash</strong> before proceeding. If it never flashes, restart the robot and try again.
+      </div>
+
+      <div class="community">
+        <div class="community-header">💬 Community Says</div>
+        <div class="community-quote">"The button combo is what trips people up — hold power first, THEN both power and home together. If you just tap them you'll never see the green flash."</div>
+        <div class="community-source">— ROPVACNIC S1 owner, vacuum forum</div>
+      </div>
+
+      <p class="body">If pairing still won't complete, the in-package app instruction sheet and the official walkthrough at <strong>a.smart321.com/ropvacnicsmart</strong> both cover the current sequence. Once you're connected, head to the app guide to set up modes, scheduling, and voice linking.</p>
+
+      <p class="footer-note">Independent, unofficial guide to the ROPVACNIC S1. Not affiliated with or endorsed by ROPVACNIC.</p>
+    </div>
+  </div>
+</body>
+</html>
