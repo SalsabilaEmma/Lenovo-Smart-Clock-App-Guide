@@ -8,16 +8,16 @@
 // building the Play Store release AAB, then back to false immediately after.
 // Leaving this true during dev/testing risks accidental taps on real ads,
 // which AdMob can flag as invalid traffic on the account.
-export const IS_PRODUCTION_ADS = false;
+export const IS_PRODUCTION_ADS = true;
 
 export const PRODUCT_CONFIG = {
-  appName: 'ROPVACNIC S1 RoboVac app Guide',
-  shortName: 'ROPVACNIC S1 RoboVac',
-  slug: 'ropvacnic-s1-robovac-app-guide',
-  version: '1.1.8',
+  appName: 'Lenovo Smart Clock App Guide',
+  shortName: 'Lenovo Smart Clock',
+  slug: 'lenovo-smart-clock-app-guide',
+  version: '1.1.9',
   android: {
     package: 'com.skadinoto.Ropvacnics1Robotvacuum.appguide',
-    versionCode: 118,
+    versionCode: 119,
   },
   admob: {
     // Selected by IS_PRODUCTION_ADS: Google TEST App ID while false, prod App ID when true.

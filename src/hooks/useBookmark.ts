@@ -25,7 +25,7 @@ function showToast(message: string) {
 }
 
 // Compound key: id alone is not guaranteed unique across content types, so every
-// lookup/toggle matches on (id, type) together — this is what actually prevents
+// lookup/toggle matches on (id, type) together - this is what actually prevents
 // cross-type collisions, not the naming discipline of whoever picks ids later.
 function isSameItem(item: BookmarkItem, id: string, type: BookmarkType) {
   return item.id === id && item.type === type;

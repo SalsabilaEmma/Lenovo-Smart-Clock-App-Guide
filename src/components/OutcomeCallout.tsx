@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
+import { withAlpha } from '../theme/colors';
 
 export type OutcomeVariant = 'success' | 'warning' | 'danger' | 'info';
 
@@ -11,13 +12,6 @@ interface Props {
   body: string;
 }
 
-function tint(hex: string, alpha: number) {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
 export default function OutcomeCallout({ variant, title, body }: Props) {
   const { colors } = useTheme();
 
@@ -25,7 +19,7 @@ export default function OutcomeCallout({ variant, title, body }: Props) {
     variant === 'success' ? colors.success :
     variant === 'warning' ? colors.warning :
     variant === 'danger' ? colors.error :
-    colors.accent; // info — no purple token in this palette, stay on-brand
+    colors.accent; // info - no purple token in this palette, stay on-brand
 
   // Title text uses the *Strong tokens: the base accent drops below 4.5:1 on its own 12% tint in light mode.
   const titleColor =
@@ -41,7 +35,7 @@ export default function OutcomeCallout({ variant, title, body }: Props) {
     'information-circle';
 
   return (
-    <View style={[s.container, { backgroundColor: tint(accent, 0.12), borderLeftColor: accent, borderColor: colors.cardBorder }]}>
+    <View style={[s.container, { backgroundColor: withAlpha(accent, 0.12), borderLeftColor: accent, borderColor: colors.cardBorder, shadowColor: colors.shadow }]}>
       <View style={s.headerRow}>
         <Ionicons name={icon} size={18} color={accent} style={s.icon} />
         <Text style={[s.title, { color: titleColor }]}>{title}</Text>
@@ -58,7 +52,6 @@ const s = StyleSheet.create({
     borderLeftWidth: 4,
     padding: 14,
     marginVertical: 8,
-    shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 6,

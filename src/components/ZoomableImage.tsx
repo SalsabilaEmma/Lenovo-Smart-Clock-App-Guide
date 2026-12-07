@@ -6,6 +6,8 @@ import {
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../context/ThemeContext';
+import { withAlpha } from '../theme/colors';
 
 const { width: W, height: H } = Dimensions.get('window');
 
@@ -15,7 +17,10 @@ interface Props {
   caption?: string;
 }
 
+// The fullscreen photo viewer stays dark in both themes on purpose (photo on black);
+// overlay / onOverlay are the same in both palettes.
 export default function ZoomableImage({ source, style, caption }: Props) {
+  const { colors } = useTheme();
   const [open, setOpen] = useState(false);
   const scale = useSharedValue(1);
   const savedScale = useSharedValue(1);
@@ -52,23 +57,33 @@ export default function ZoomableImage({ source, style, caption }: Props) {
 
   return (
     <>
-      <TouchableOpacity onPress={() => setOpen(true)} activeOpacity={0.9}>
+      <TouchableOpacity
+        onPress={() => setOpen(true)}
+        activeOpacity={0.9}
+        accessibilityRole="imagebutton"
+        accessibilityLabel={caption ? `Open photo full screen. ${caption}` : 'Open photo full screen'}
+      >
         <Image source={source} style={style} resizeMode="cover" />
       </TouchableOpacity>
       <Modal visible={open} transparent statusBarTranslucent animationType="fade">
         <GestureHandlerRootView style={styles.flex}>
           <GestureDetector gesture={tapToClose}>
-            <View style={styles.overlay}>
+            <View style={[styles.overlay, { backgroundColor: withAlpha(colors.overlay, 0.95) }]}>
               <GestureDetector gesture={composed}>
                 <Animated.View style={[styles.imgWrapper, animStyle]}>
                   <Image source={source} style={styles.fullImg} resizeMode="contain" />
                 </Animated.View>
               </GestureDetector>
-              <TouchableOpacity style={styles.closeBtn} onPress={handleClose}>
-                <Ionicons name="close" size={28} color="#fff" />
+              <TouchableOpacity
+                style={[styles.closeBtn, { backgroundColor: withAlpha(colors.onOverlay, 0.15) }]}
+                onPress={handleClose}
+                accessibilityRole="button"
+                accessibilityLabel="Close photo"
+              >
+                <Ionicons name="close" size={28} color={colors.onOverlay} />
               </TouchableOpacity>
-              <Text style={styles.hint}>Tap outside or × to close</Text>
-              {caption ? <Text style={styles.caption}>{caption}</Text> : null}
+              <Text style={[styles.hint, { color: withAlpha(colors.onOverlay, 0.55) }]}>{'Tap outside or \u{00D7} to close'}</Text>
+              {caption ? <Text style={[styles.caption, { color: withAlpha(colors.onOverlay, 0.75) }]}>{caption}</Text> : null}
             </View>
           </GestureDetector>
         </GestureHandlerRootView>
@@ -79,10 +94,10 @@ export default function ZoomableImage({ source, style, caption }: Props) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.95)', justifyContent: 'center', alignItems: 'center' },
+  overlay: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   imgWrapper: { width: W, height: H * 0.75, justifyContent: 'center', alignItems: 'center' },
   fullImg: { width: W, height: H * 0.75 },
-  closeBtn: { position: 'absolute', top: 56, right: 20, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.15)', justifyContent: 'center', alignItems: 'center' },
-  hint: { position: 'absolute', bottom: 90, color: 'rgba(255,255,255,0.45)', fontSize: 12 },
-  caption: { position: 'absolute', bottom: 60, color: 'rgba(255,255,255,0.75)', fontSize: 14, paddingHorizontal: 24, textAlign: 'center' },
+  closeBtn: { position: 'absolute', top: 56, right: 20, width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
+  hint: { position: 'absolute', bottom: 90, fontSize: 12 },
+  caption: { position: 'absolute', bottom: 60, fontSize: 14, paddingHorizontal: 24, textAlign: 'center' },
 });

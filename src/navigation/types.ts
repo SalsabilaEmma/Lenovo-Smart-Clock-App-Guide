@@ -7,24 +7,26 @@ export type RootStackParamList = {
 export type HomeStackParamList = {
   Home: undefined;
   // Interactive
-  CleaningModeSelector: undefined;
-  NoGoZoneCheck: undefined;
-  WaterTankStage: undefined;
-  BatteryRuntimeEstimator: undefined;
-  ControlMethodFinder: undefined;
-  ConnectionTroubleshooter: undefined;
+  SnoozeCalculator: undefined;
+  WifiReadinessFinder: undefined;
+  ClockTroubleshooter: undefined;
+  WeeklyAlarmPlanner: undefined;
+  ButtonComboCheatSheet: undefined;
+  SetupChecklist: undefined;
   // General
-  FirstTimeSetupGuide: undefined;
-  SmartAppGuide: undefined;
-  MoppingSystemGuide: undefined;
-  SuctionModesGuide: undefined;
-  SlimDesignGuide: undefined;
-  RemoteControlGuide: undefined;
-  TroubleshootingGuide: undefined;
-  TipsTricksGuide: undefined;
+  AlexaAppGuide: undefined;
+  WifiRequirementGuide: undefined;
+  DisplayIndicatorsGuide: undefined;
+  PrivacyControlsGuide: undefined;
+  BrightnessAutoDimGuide: undefined;
+  WhichModelGuide: undefined;
+  SnoozeAlarmExitGuide: undefined;
+  KnownLimitsGuide: undefined;
   // Manual hub
   UserManualList: undefined;
   UserManualDetail: { id: string; htmlFile: string; title: string };
+  // Legal
+  PrivacyPolicy: undefined;
 };
 
 export type MainTabsParamList = {

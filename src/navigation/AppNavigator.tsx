@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { createBottomTabNavigator, BottomTabBar } from '@react-navigation/bottom-tabs';
+import { createBottomTabNavigator, BottomTabBar, BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useTheme } from '../context/ThemeContext';
@@ -14,26 +15,29 @@ import BookmarkScreen from '../screens/BookmarkScreen';
 import GalleryScreen from '../screens/GalleryScreen';
 
 // Interactive
-import CleaningModeSelectorScreen from '../screens/interactive/CleaningModeSelectorScreen';
-import NoGoZoneCheckScreen from '../screens/interactive/NoGoZoneCheckScreen';
-import WaterTankStageScreen from '../screens/interactive/WaterTankStageScreen';
-import BatteryRuntimeEstimatorScreen from '../screens/interactive/BatteryRuntimeEstimatorScreen';
-import ControlMethodFinderScreen from '../screens/interactive/ControlMethodFinderScreen';
-import ConnectionTroubleshooterScreen from '../screens/interactive/ConnectionTroubleshooterScreen';
+import SnoozeCalculatorScreen from '../screens/interactive/SnoozeCalculatorScreen';
+import WifiReadinessFinderScreen from '../screens/interactive/WifiReadinessFinderScreen';
+import ClockTroubleshooterScreen from '../screens/interactive/ClockTroubleshooterScreen';
+import WeeklyAlarmPlannerScreen from '../screens/interactive/WeeklyAlarmPlannerScreen';
+import ButtonComboCheatSheetScreen from '../screens/interactive/ButtonComboCheatSheetScreen';
+import SetupChecklistScreen from '../screens/interactive/SetupChecklistScreen';
 
 // General
-import FirstTimeSetupGuideScreen from '../screens/general/FirstTimeSetupGuideScreen';
-import SmartAppGuideScreen from '../screens/general/SmartAppGuideScreen';
-import MoppingSystemGuideScreen from '../screens/general/MoppingSystemGuideScreen';
-import SuctionModesGuideScreen from '../screens/general/SuctionModesGuideScreen';
-import SlimDesignGuideScreen from '../screens/general/SlimDesignGuideScreen';
-import RemoteControlGuideScreen from '../screens/general/RemoteControlGuideScreen';
-import TroubleshootingGuideScreen from '../screens/general/TroubleshootingGuideScreen';
-import TipsTricksGuideScreen from '../screens/general/TipsTricksGuideScreen';
+import AlexaAppGuideScreen from '../screens/general/AlexaAppGuideScreen';
+import WifiRequirementGuideScreen from '../screens/general/WifiRequirementGuideScreen';
+import DisplayIndicatorsGuideScreen from '../screens/general/DisplayIndicatorsGuideScreen';
+import PrivacyControlsGuideScreen from '../screens/general/PrivacyControlsGuideScreen';
+import BrightnessAutoDimGuideScreen from '../screens/general/BrightnessAutoDimGuideScreen';
+import WhichModelGuideScreen from '../screens/general/WhichModelGuideScreen';
+import SnoozeAlarmExitGuideScreen from '../screens/general/SnoozeAlarmExitGuideScreen';
+import KnownLimitsGuideScreen from '../screens/general/KnownLimitsGuideScreen';
 
 // Manual hub
 import UserManualListScreen from '../screens/UserManualListScreen';
 import UserManualDetailScreen from '../screens/UserManualDetailScreen';
+
+// Legal
+import PrivacyPolicyScreen from '../screens/PrivacyPolicyScreen';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabsParamList>();
@@ -46,37 +50,59 @@ const TAB_ICONS: Record<string, { active: TabIconName; inactive: TabIconName }> 
   Gallery: { active: 'images', inactive: 'images-outline' },
 };
 
+// Anchored banner (above the tab bar) shows ONLY on these screens. Every detail screen (guides, tools, manual chapter)
+// carries one inline banner inside its scroll content instead, so exactly one banner is visible per screen.
+// PrivacyPolicy is in neither list: no ad.
+const ANCHORED_BANNER_SCREENS: ReadonlySet<string> = new Set(['Home', 'UserManualList', 'Saved', 'Gallery']);
+/** Clear space (dp) between the anchored banner's bottom edge and the tab bar. */
+const BANNER_TAB_GAP = 8;
+
+function focusedScreenName(state: BottomTabBarProps['state']): string {
+  const route = state.routes[state.index];
+  // Nested HomeStack route; undefined before the stack has rendered (= its initial route, Home).
+  if (route.name === 'HomeTab') return getFocusedRouteNameFromRoute(route) ?? 'Home';
+  return route.name;
+}
+
+// NavigationContainer (App.tsx) has no theme, so its default light background
+// would show behind screens during transitions. Every navigator sets the
+// scene background from the app theme instead.
 function HomeStackNavigator() {
+  const { colors } = useTheme();
   return (
-    <HomeStack.Navigator screenOptions={{ headerShown: false }}>
+    <HomeStack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
       <HomeStack.Screen name="Home" component={HomeScreen} />
-      <HomeStack.Screen name="CleaningModeSelector" component={CleaningModeSelectorScreen} />
-      <HomeStack.Screen name="NoGoZoneCheck" component={NoGoZoneCheckScreen} />
-      <HomeStack.Screen name="WaterTankStage" component={WaterTankStageScreen} />
-      <HomeStack.Screen name="BatteryRuntimeEstimator" component={BatteryRuntimeEstimatorScreen} />
-      <HomeStack.Screen name="ControlMethodFinder" component={ControlMethodFinderScreen} />
-      <HomeStack.Screen name="ConnectionTroubleshooter" component={ConnectionTroubleshooterScreen} />
-      <HomeStack.Screen name="FirstTimeSetupGuide" component={FirstTimeSetupGuideScreen} />
-      <HomeStack.Screen name="SmartAppGuide" component={SmartAppGuideScreen} />
-      <HomeStack.Screen name="MoppingSystemGuide" component={MoppingSystemGuideScreen} />
-      <HomeStack.Screen name="SuctionModesGuide" component={SuctionModesGuideScreen} />
-      <HomeStack.Screen name="SlimDesignGuide" component={SlimDesignGuideScreen} />
-      <HomeStack.Screen name="RemoteControlGuide" component={RemoteControlGuideScreen} />
-      <HomeStack.Screen name="TroubleshootingGuide" component={TroubleshootingGuideScreen} />
-      <HomeStack.Screen name="TipsTricksGuide" component={TipsTricksGuideScreen} />
+      <HomeStack.Screen name="SnoozeCalculator" component={SnoozeCalculatorScreen} />
+      <HomeStack.Screen name="WifiReadinessFinder" component={WifiReadinessFinderScreen} />
+      <HomeStack.Screen name="ClockTroubleshooter" component={ClockTroubleshooterScreen} />
+      <HomeStack.Screen name="WeeklyAlarmPlanner" component={WeeklyAlarmPlannerScreen} />
+      <HomeStack.Screen name="ButtonComboCheatSheet" component={ButtonComboCheatSheetScreen} />
+      <HomeStack.Screen name="SetupChecklist" component={SetupChecklistScreen} />
+      <HomeStack.Screen name="AlexaAppGuide" component={AlexaAppGuideScreen} />
+      <HomeStack.Screen name="WifiRequirementGuide" component={WifiRequirementGuideScreen} />
+      <HomeStack.Screen name="DisplayIndicatorsGuide" component={DisplayIndicatorsGuideScreen} />
+      <HomeStack.Screen name="PrivacyControlsGuide" component={PrivacyControlsGuideScreen} />
+      <HomeStack.Screen name="BrightnessAutoDimGuide" component={BrightnessAutoDimGuideScreen} />
+      <HomeStack.Screen name="WhichModelGuide" component={WhichModelGuideScreen} />
+      <HomeStack.Screen name="SnoozeAlarmExitGuide" component={SnoozeAlarmExitGuideScreen} />
+      <HomeStack.Screen name="KnownLimitsGuide" component={KnownLimitsGuideScreen} />
       <HomeStack.Screen name="UserManualList" component={UserManualListScreen} />
       <HomeStack.Screen name="UserManualDetail" component={UserManualDetailScreen} />
+      <HomeStack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
     </HomeStack.Navigator>
   );
 }
 
 function MainTabs() {
   const { colors } = useTheme();
+  // Anchored banner on screen (loaded). Drives the 8 dp non-clickable spacer between the banner and the tab buttons.
+  const [bannerShown, setBannerShown] = useState(false);
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Tab.Navigator
         screenOptions={({ route }) => ({
           headerShown: false,
+          sceneStyle: { backgroundColor: colors.background },
           tabBarStyle: {
             backgroundColor: colors.backgroundSecondary,
             borderTopColor: colors.cardBorder,
@@ -94,7 +120,13 @@ function MainTabs() {
         })}
         tabBar={(props) => (
           <>
-            <BannerAdUnit />
+            {ANCHORED_BANNER_SCREENS.has(focusedScreenName(props.state)) ? (
+              <>
+                <BannerAdUnit onLoadedChange={setBannerShown} />
+                {/* Spacer: same background as the banner container; 0 when no ad is shown (not loaded, failed or hidden). */}
+                {bannerShown ? <View pointerEvents="none" style={{ height: BANNER_TAB_GAP, backgroundColor: colors.background }} /> : null}
+              </>
+            ) : null}
             <BottomTabBar {...props} />
           </>
         )}
@@ -118,11 +150,11 @@ function MainTabs() {
 }
 
 export default function AppNavigator() {
-  const { isDark } = useTheme();
+  const { isDark, colors } = useTheme();
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <RootStack.Navigator screenOptions={{ headerShown: false }}>
+      <RootStack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <RootStack.Screen name="Main" component={MainTabs} />
       </RootStack.Navigator>
     </>

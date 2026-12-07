@@ -13,6 +13,8 @@ import AppOpenAdManager from './src/context/AppOpenAdManager';
 import AppNavigator from './src/navigation/AppNavigator';
 import DisclaimerModal from './src/components/DisclaimerModal';
 import SplashScreen from './src/screens/SplashScreen';
+import { resolveInitial, startRemoteFetch } from './src/config/remoteAdConfig';
+import { runStorageMigration } from './src/utils/storageMigration';
 
 // Keep native splash visible until JS is ready
 ExpoSplashScreen.preventAutoHideAsync();
@@ -29,10 +31,13 @@ export default function App() {
 
   const prepareApp = async () => {
     try {
+      // One-time wipe of the previous app's data (same package). Never rejects; must finish before the keys below are read.
+      await runStorageMigration();
       const [, hasLaunched, disclaimerAccepted] = await Promise.all([
         Font.loadAsync(Ionicons.font).catch(() => {}),
         AsyncStorage.getItem('has_launched'),
         AsyncStorage.getItem('disclaimer_accepted'),
+        resolveInitial(), // never rejects; must finish before ad components mount
       ]);
       setShowSplash(hasLaunched === null);
       // App Open ad: only for returning users (splash already seen AND disclaimer already accepted).
@@ -42,7 +47,9 @@ export default function App() {
       setShowSplash(false);
     } finally {
       setAppReady(true);
-      // Hide native splash only after JS is ready — avoids stuck small-image flash
+      // Background fetch, once per cold start. Applies on the next launch. Never throws.
+      startRemoteFetch();
+      // Hide native splash only after JS is ready - avoids stuck small-image flash
       await ExpoSplashScreen.hideAsync();
     }
   };
@@ -64,12 +71,12 @@ export default function App() {
           // Keep native splash visible while initialising
           if (!appReady || showSplash === null) return null;
 
-          // First launch — show custom splash with Get Started
+          // First launch - show custom splash with Get Started
           if (showSplash) {
             return <SplashScreen onFinish={handleGetStarted} />;
           }
 
-          // Main app — all providers intact
+          // Main app - all providers intact
           return (
             <ThemeProvider>
               <AdProvider>

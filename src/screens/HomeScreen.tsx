@@ -14,18 +14,20 @@ import NativeAdComponent from '../components/NativeAdComponent';
 import { HIDE_ADS_FOR_SCREENSHOTS } from '../constants/admob';
 import { HomeStackParamList } from '../navigation/types';
 import { PRODUCT_CONFIG } from '../config/product.config';
+import { MANUAL_ITEMS } from './UserManualListScreen';
 
 type HomeNav = NativeStackNavigationProp<HomeStackParamList, 'Home'>;
 const { width: W } = Dimensions.get('window');
 const CARD_W = (W - 48) / 2;
 const BANNER_W = W - 32;
 
-// ─── data ──────────────────────────────────────────────────────────────────
+// --- data ------------------------------------------------------------------
 
 const BANNERS = [
-  require('../assets/images/banners/500px.png'),
-  require('../assets/images/banners/500px2.png'),
-  require('../assets/images/banners/500px3.png'),
+  require('../assets/images/banners/500px.jpg'),
+  require('../assets/images/banners/500px2.jpg'),
+  require('../assets/images/banners/500px3.jpg'),
+  require('../assets/images/banners/500px4.jpg'),
 ];
 
 interface GridItem {
@@ -49,52 +51,53 @@ interface GeneralSection {
   items: GeneralItem[];
 }
 
-const SPEC_BADGES = ['5200 Pa Suction', '4400 mAh Battery', '2.99in Slim Design', '2.4GHz Wi-Fi App Control'];
+// Four facts verified in the guide content (Quick Start Guide; gen_06, gen_02, gen_07, man_02).
+const SPEC_BADGES = ['Alexa Built-in', '2.4GHz Wi-Fi Only', '9-Minute Snooze', 'Microphone Mute Switch'];
 
-// Icon glyph/circle colors are computed at render time — see iconGlyphColor()
-// and iconCircleBg() — not stored per-entry (contrast-driven, not arbitrary).
+// Icon glyph/circle colors are computed at render time - see iconGlyphColor()
+// and iconCircleBg() - not stored per-entry (contrast-driven, not arbitrary).
 const INTERACTIVE: GridItem[] = [
-  { id: 'i1', title: 'Cleaning Mode Selector',        subtitle: 'Match your floor and debris to the right settings', icon: 'color-filter-outline', screen: 'CleaningModeSelector' },
-  { id: 'i2', title: 'Obstacle & Floor Check',        subtitle: 'See how the S1 handles your floors and clutter', icon: 'alert-circle-outline', screen: 'NoGoZoneCheck' },
-  { id: 'i3', title: 'Water Tank Stage Guide',        subtitle: 'Find the right water stage for your floor', icon: 'water-outline', screen: 'WaterTankStage' },
-  { id: 'i4', title: 'Battery Runtime Estimator',     subtitle: 'Estimate coverage per charge for your home', icon: 'battery-charging-outline', screen: 'BatteryRuntimeEstimator' },
-  { id: 'i5', title: 'Control Method Finder',         subtitle: 'App, remote, or voice — find what fits', icon: 'swap-horizontal-outline', screen: 'ControlMethodFinder' },
-  { id: 'i6', title: 'Connection Troubleshooter',     subtitle: 'Pick your symptom, get the exact fix', icon: 'wifi-outline', screen: 'ConnectionTroubleshooter' },
+  { id: 'i6', title: 'Alexa App Setup Checklist',    subtitle: 'From film to Add Device',                  icon: 'checkbox-outline',  screen: 'SetupChecklist' },
+  { id: 'i2', title: 'Wi-Fi Setup Readiness Finder', subtitle: 'Four checks before you start',             icon: 'wifi-outline',      screen: 'WifiReadinessFinder' },
+  { id: 'i5', title: 'Button Combo Cheat Sheet',     subtitle: 'Which buttons, how long',                  icon: 'keypad-outline',    screen: 'ButtonComboCheatSheet' },
+  { id: 'i1', title: 'Wake-Up Time Calculator',      subtitle: 'Final ring time with the 9-minute snooze', icon: 'alarm-outline',     screen: 'SnoozeCalculator' },
+  { id: 'i4', title: 'Weekly Alarm Planner',         subtitle: 'Group days and get the button steps',      icon: 'calendar-outline',  screen: 'WeeklyAlarmPlanner' },
+  { id: 'i3', title: 'Clock Problem Troubleshooter', subtitle: 'Documented steps with their sources',      icon: 'construct-outline', screen: 'ClockTroubleshooter' },
 ];
 
 const GENERAL_SECTIONS: GeneralSection[] = [
   {
     label: 'GETTING STARTED',
     items: [
-      { id: 'g1', title: 'First-Time Setup',        subtitle: 'Unbox, charge, and pair in about 10 minutes', iconName: 'rocket-outline',           screen: 'FirstTimeSetupGuide' },
-      { id: 'g2', title: 'The Smart App',           subtitle: 'Modes, water stages, scheduling, and voice control', iconName: 'phone-portrait-outline', screen: 'SmartAppGuide' },
+      { id: 'g1', title: 'Amazon Alexa App',         subtitle: 'No separate Lenovo app',               iconName: 'phone-portrait-outline',  screen: 'AlexaAppGuide' },
+      { id: 'g2', title: '2.4GHz Wi-Fi Requirement', subtitle: 'Band, label and what to have ready',   iconName: 'wifi-outline',            screen: 'WifiRequirementGuide' },
     ],
   },
   {
-    label: 'CLEANING SYSTEM',
+    label: 'DISPLAY AND SCREEN',
     items: [
-      { id: 'g3', title: 'How Mopping Works',       subtitle: '4-stage water control, not a passive drag-cloth', iconName: 'water-outline',        screen: 'MoppingSystemGuide' },
-      { id: 'g4', title: 'Suction & Cleaning Modes', subtitle: '5200 Pa peak power and when to use it', iconName: 'speedometer-outline', screen: 'SuctionModesGuide' },
+      { id: 'g3', title: 'Display Indicators',       subtitle: 'Nine screen items, from time to dB',   iconName: 'grid-outline',            screen: 'DisplayIndicatorsGuide' },
+      { id: 'g5', title: 'Brightness and Auto-Dim',  subtitle: 'Sensor, voice levels',                 iconName: 'sunny-outline',           screen: 'BrightnessAutoDimGuide' },
     ],
   },
   {
-    label: 'HARDWARE & CONTROL',
+    label: 'ALARMS AND PRIVACY',
     items: [
-      { id: 'g5', title: 'The Slim Design',         subtitle: "What it fits under — and what it doesn't fix", iconName: 'resize-outline', screen: 'SlimDesignGuide' },
-      { id: 'g6', title: 'The Physical Remote',     subtitle: 'One-button start/stop, no app required', iconName: 'radio-outline', screen: 'RemoteControlGuide' },
+      { id: 'g7', title: 'Snooze and Alarm Exit',    subtitle: '9-minute snooze and 8-second exit',    iconName: 'alarm-outline',           screen: 'SnoozeAlarmExitGuide' },
+      { id: 'g4', title: 'Privacy Controls',         subtitle: 'Wake word, blue light, mute switch',   iconName: 'mic-off-outline',         screen: 'PrivacyControlsGuide' },
     ],
   },
   {
-    label: 'SUPPORT',
+    label: 'KNOW YOUR CLOCK',
     items: [
-      { id: 'g7', title: 'Troubleshooting',         subtitle: 'Wi-Fi, stuck robot, auto-return, and mop leaks', iconName: 'construct-outline', screen: 'TroubleshootingGuide' },
-      { id: 'g8', title: 'Tips & Tricks',           subtitle: 'Five habits that get the most out of the S1', iconName: 'bulb-outline', screen: 'TipsTricksGuide' },
+      { id: 'g6', title: 'Which Lenovo Smart Clock', subtitle: 'Essential with Alexa',                 iconName: 'help-circle-outline',     screen: 'WhichModelGuide' },
+      { id: 'g8', title: 'Known Limits',             subtitle: 'Reported limits, with sources',        iconName: 'alert-circle-outline',    screen: 'KnownLimitsGuide' },
     ],
   },
 ];
 
 // Cross-shape adapters so the grid card and list row renderers can be reused
-// for either section — INTERACTIVE TOOLS renders as a list here, GENERAL
+// for either section - INTERACTIVE TOOLS renders as a list here, GENERAL
 // GUIDE renders as a grid, the reverse of the original template's layout.
 const INTERACTIVE_AS_ROWS: GeneralItem[] = INTERACTIVE.map(({ id, title, subtitle, icon, screen }) => ({
   id, title, subtitle, iconName: icon, screen,
@@ -117,7 +120,7 @@ function buildGridRows(items: GridItem[]): (GridItem | null)[][] {
   return rows;
 }
 
-// ─── HeroBanner ─────────────────────────────────────────────────────────────
+// --- HeroBanner -------------------------------------------------------------
 
 function HeroBanner() {
   const { colors } = useTheme();
@@ -166,7 +169,7 @@ function HeroBanner() {
 // between themes (dark charcoal in light mode, light tan in dark mode), so the
 // glyph color must flip with it to stay readable. Verified ratios: circle-vs-card
 // 7.97:1 (light) / 11.46:1 (dark); glyph-vs-circle 7.15:1 (light) / 12.79:1 (dark),
-// both using colors.background as the glyph color — all clear the 3:1 non-text minimum.
+// both using colors.background as the glyph color - all clear the 3:1 non-text minimum.
 function iconCircleBg(colors: Record<string, string>): string {
   return colors.accentLight;
 }
@@ -207,7 +210,7 @@ const bs = StyleSheet.create({
   },
 });
 
-// ─── sub-components ─────────────────────────────────────────────────────────
+// --- sub-components ---------------------------------------------------------
 
 function SectionLabel({ label }: { label: string }) {
   const { colors } = useTheme();
@@ -273,7 +276,7 @@ function GeneralMenuRow({ item, onPress, isLast }: { item: GeneralItem; onPress:
         <Ionicons name={item.iconName} size={19} color={iconColor} />
       </View>
       <View style={s.menuText}>
-        <Text style={[s.menuTitle, { color: colors.text }]} numberOfLines={1}>{item.title}</Text>
+        <Text style={[s.menuTitle, { color: colors.text }]} numberOfLines={2}>{item.title}</Text>
         <Text style={[s.menuSub, { color: colors.textSecondary }]} numberOfLines={2}>{item.subtitle}</Text>
       </View>
       <Ionicons name="chevron-forward" size={16} color={colors.textMuted} style={s.menuChevron} />
@@ -300,7 +303,7 @@ function UserManualButton({ onPress, loading }: { onPress: () => void; loading: 
         </Text>
       </View>
       <View style={[s.manualBadge, { backgroundColor: colors.accent }]}>
-        <Text style={[s.manualBadgeText, { color: colors.background }]}>8</Text>
+        <Text style={[s.manualBadgeText, { color: colors.onAccent }]}>{MANUAL_ITEMS.length}</Text>
       </View>
       {loading
         ? <ActivityIndicator size="small" color={colors.accentDark} style={{ marginLeft: 6 }} />
@@ -310,7 +313,7 @@ function UserManualButton({ onPress, loading }: { onPress: () => void; loading: 
   );
 }
 
-// ─── screen ─────────────────────────────────────────────────────────────────
+// --- screen -----------------------------------------------------------------
 
 export default function HomeScreen() {
   const navigation = useNavigation<HomeNav>();
@@ -318,7 +321,7 @@ export default function HomeScreen() {
   const { recordTap } = useAd();
   const [manualLoading, setManualLoading] = useState(false);
 
-  // ── Native ad slots share AD_UNITS.NATIVE — requesting both at once makes
+  // -- Native ad slots share AD_UNITS.NATIVE - requesting both at once makes
   // them compete for the same ad unit and one comes back NO_FILL. Only show
   // whichever slot is currently scrolled into view so just one is ever active.
   const [showFirstNativeAd, setShowFirstNativeAd] = useState(true);
@@ -357,7 +360,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={[s.container, { backgroundColor: colors.background }]} edges={['top']}>
-      {/* ── Header ── */}
+      {/* -- Header -- */}
       <View style={[s.header, { backgroundColor: colors.background, borderBottomColor: colors.cardBorder }]}>
         <View style={s.headerLeft}>
           <Image
@@ -376,15 +379,15 @@ export default function HomeScreen() {
         onScroll={handleScroll}
         scrollEventThrottle={100}
       >
-        {/* ── Rotating Hero Banner (moved above the product card) ── */}
+        {/* -- Rotating Hero Banner (moved above the product card) -- */}
         <HeroBanner />
 
-        {/* ── Product Info Card (theme toggle now lives here, not the header) ── */}
+        {/* -- Product Info Card (theme toggle now lives here, not the header) -- */}
         <View style={[s.productCard, { backgroundColor: colors.card, borderLeftWidth: 3, borderLeftColor: colors.accent }]}>
           <View style={s.productTitleRow}>
             <View style={{ flex: 1 }}>
-              <Text style={[s.productLabel, { color: colors.accentDark }]}>{PRODUCT_CONFIG.shortName}</Text>
-              <Text style={[s.productTitle, { color: colors.text }]}>{PRODUCT_CONFIG.shortName} Guide</Text>
+              <Text style={[s.productLabel, { color: colors.accentDark }]}>Model CD-4N342Y</Text>
+              <Text style={[s.productTitle, { color: colors.text }]}>Lenovo Smart Clock Essential with Alexa Built-in</Text>
             </View>
             <TouchableOpacity onPress={toggleTheme} style={s.themeBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <Ionicons name={isDark ? 'moon-outline' : 'sunny-outline'} size={22} color={colors.accent} />
@@ -401,9 +404,19 @@ export default function HomeScreen() {
               </View>
             ))}
           </ScrollView>
+          <Text style={[s.unofficial, { color: colors.textMuted }]}>Unofficial guide. Not affiliated with Lenovo or Amazon.</Text>
+          {/* Legal link: no recordTap, so opening the policy never counts toward an ad. */}
+          <TouchableOpacity
+            onPress={() => navigation.navigate('PrivacyPolicy')}
+            style={s.privacyLink}
+            accessibilityRole="link"
+            accessibilityLabel="Privacy Policy"
+          >
+            <Text style={[s.privacyLinkText, { color: colors.accentDark }]}>Privacy Policy</Text>
+          </TouchableOpacity>
         </View>
 
-        {/* ── Section 1: Interactive Tools (list rows, not a grid) ── */}
+        {/* -- Section 1: Interactive Tools (list rows, not a grid) -- */}
         <SectionLabel label="INTERACTIVE TOOLS" />
         <View style={s.generalContainer}>
           <View style={[s.menuGroup, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -418,7 +431,7 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* ── Advertisement label + ad ── */}
+        {/* -- Advertisement label + ad -- */}
         {!HIDE_ADS_FOR_SCREENSHOTS && (
           <>
             {adAvailable.first && (
@@ -435,7 +448,7 @@ export default function HomeScreen() {
           </>
         )}
 
-        {/* ── Section 2: General Guide (2-col grid per subsection, not a list) ── */}
+        {/* -- Section 2: General Guide (2-col grid per subsection, not a list) -- */}
         <SectionLabel label="GENERAL GUIDE" />
         <View style={s.generalContainer}>
           {GENERAL_AS_GRID_SECTIONS.map((section) => {
@@ -466,7 +479,7 @@ export default function HomeScreen() {
           })}
         </View>
 
-        {/* ── Advertisement label + ad ── */}
+        {/* -- Advertisement label + ad -- */}
         {!HIDE_ADS_FOR_SCREENSHOTS && (
           <>
             {adAvailable.second && (
@@ -483,7 +496,7 @@ export default function HomeScreen() {
           </>
         )}
 
-        {/* ── Section 3: User Manual ── */}
+        {/* -- Section 3: User Manual -- */}
         <SectionLabel label="USER MANUAL" />
         <View style={s.manualContainer}>
           <UserManualButton onPress={handleManualPress} loading={manualLoading} />
@@ -495,7 +508,7 @@ export default function HomeScreen() {
   );
 }
 
-// ─── styles ─────────────────────────────────────────────────────────────────
+// --- styles -----------------------------------------------------------------
 
 const s = StyleSheet.create({
   container: { flex: 1 },
@@ -513,7 +526,7 @@ const s = StyleSheet.create({
   productCard: { margin: 16, borderRadius: 12, padding: 20 },
   productTitleRow: { flexDirection: 'row', alignItems: 'flex-start' },
   productLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 2, textTransform: 'uppercase', marginBottom: 6 },
-  productTitle: { fontSize: 26, fontWeight: 'bold', marginBottom: 12 },
+  productTitle: { fontSize: 22, lineHeight: 28, fontWeight: 'bold', marginBottom: 12 },
   specBadgeRow: { flexDirection: 'row', paddingVertical: 2 },
   specBadge: {
     borderWidth: 1,
@@ -521,6 +534,9 @@ const s = StyleSheet.create({
     marginRight: 6,
   },
   specBadgeText: { fontFamily: 'monospace', fontSize: 10 },
+  unofficial: { fontSize: 12, lineHeight: 17, marginTop: 12 },
+  privacyLink: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+  privacyLinkText: { fontSize: 13, fontWeight: '600', textDecorationLine: 'underline' },
   // Section labels
   sectionLabel: {
     fontSize: 11, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase',

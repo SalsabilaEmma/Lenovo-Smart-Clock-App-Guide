@@ -9,7 +9,8 @@ import {
 } from 'react-native-google-mobile-ads';
 import { useTheme } from '../context/ThemeContext';
 import { useAd } from '../context/AdContext';
-import { AD_UNITS, HIDE_ADS_FOR_SCREENSHOTS } from '../constants/admob';
+import { HIDE_ADS_FOR_SCREENSHOTS } from '../constants/admob';
+import { getRemoteAdConfig, useInitialConfigReady } from '../config/remoteAdConfig';
 
 // White card in both themes (this project theme has no nativeAd* tokens).
 const NATIVE_CARD = { bg: '#FFFFFF', border: '#EAEAEA', text: '#14193A', textSecondary: '#434D6B' };
@@ -25,6 +26,8 @@ export default function NativeAdComponent(props: {
   const { variant = 'banner' } = props;
   const { colors } = useTheme();
   const { initialized } = useAd();
+  const ready = useInitialConfigReady();
+  const nativeCfg = getRemoteAdConfig().native;
   const [nativeAd, setNativeAd] = useState<NativeAd | null>(null);
   const [failCount, setFailCount] = useState(0);
   const adRef = useRef<NativeAd | null>(null);
@@ -37,12 +40,13 @@ export default function NativeAdComponent(props: {
   useEffect(() => () => { availabilityRef.current?.(false); }, []);
 
   useEffect(() => {
-    if (HIDE_ADS_FOR_SCREENSHOTS || !initialized || adRef.current) return;
+    if (HIDE_ADS_FOR_SCREENSHOTS) return;
+    if (!ready || !nativeCfg.enabled || !initialized || adRef.current) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
 
     const load = () => {
-      NativeAd.createForAdRequest(AD_UNITS.NATIVE, { requestNonPersonalizedAdsOnly: true })
+      NativeAd.createForAdRequest(nativeCfg.unitId, { requestNonPersonalizedAdsOnly: true })
         .then((ad) => {
           if (cancelled) {
             ad.destroy();
@@ -62,7 +66,7 @@ export default function NativeAdComponent(props: {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [initialized, failCount]);
+  }, [ready, initialized, failCount, nativeCfg]);
 
   useEffect(() => {
     return () => {

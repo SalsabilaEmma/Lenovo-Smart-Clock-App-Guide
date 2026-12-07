@@ -13,13 +13,19 @@ interface Props {
 
 export default function BulletList({ items, icon = 'ellipse', icons }: Props) {
   const { colors } = useTheme();
+  // Status icons carry meaning by shape AND color: warning -> warning token,
+  // check -> success token (both >= 5.3:1 on card); everything else stays accent.
+  const iconColor = (name: IconName): string =>
+    name === 'warning' || name === 'warning-outline' ? colors.warning
+      : name === 'checkmark-circle' || name === 'checkmark' || name === 'checkmark-circle-outline' ? colors.success
+        : colors.accent;
   return (
-    <View style={[styles.container, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+    <View style={[styles.container, { backgroundColor: colors.card, borderColor: colors.cardBorder, shadowColor: colors.shadow }]}>
       {items.map((item, i) => {
         const rowIcon = icons ? icons[i] : icon;
         return (
           <View key={i} style={[styles.row, i > 0 && { marginTop: 10 }]}>
-            <Ionicons name={rowIcon} size={!icons && icon === 'ellipse' ? 7 : 16} color={colors.accent} style={styles.icon} />
+            <Ionicons name={rowIcon} size={!icons && icon === 'ellipse' ? 7 : 16} color={iconColor(rowIcon)} style={styles.icon} />
             <Text style={[styles.text, { color: colors.textSecondary }]}>{item}</Text>
           </View>
         );
@@ -34,7 +40,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 14,
     marginBottom: 12,
-    shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 6,

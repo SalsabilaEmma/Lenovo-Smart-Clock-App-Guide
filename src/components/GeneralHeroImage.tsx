@@ -7,7 +7,7 @@ const MAX_HEIGHT = 360;
 
 export interface GeneralHeroImageProps {
   source: ImageSourcePropType;
-  /** Real bundled pixel width of the image — used to compute the correct on-screen ratio. */
+  /** Real bundled pixel width of the image - used to compute the correct on-screen ratio. */
   realWidth: number;
   /** Real bundled pixel height of the image. */
   realHeight: number;
@@ -19,8 +19,8 @@ export interface GeneralHeroImageProps {
 /**
  * Shared hero image for general/ guide screens. Measures its own rendered
  * container width via onLayout (percentage-width alone let images overflow
- * on-device), then sizes itself from the image's REAL aspect ratio — never
- * a forced square — capped at MAX_HEIGHT so very tall portrait sources
+ * on-device), then sizes itself from the image's REAL aspect ratio - never
+ * a forced square - capped at MAX_HEIGHT so very tall portrait sources
  * shrink-to-fit instead of dominating the screen. Tapping opens
  * ZoomableImage's fullscreen pinch/pan viewer.
  */

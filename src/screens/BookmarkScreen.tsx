@@ -64,9 +64,9 @@ export default function BookmarkScreen() {
     const screen = resolveScreen(item);
     const type: BookmarkType = item.type ?? 'general';
     return (
-      // Card is a plain View — content area and delete button are siblings, no nesting conflicts
+      // Card is a plain View - content area and delete button are siblings, no nesting conflicts
       <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-        {/* Main content — tap to navigate */}
+        {/* Main content - tap to navigate */}
         <TouchableOpacity
           style={s.cardContent}
           onPress={() => openItem(item)}
@@ -96,7 +96,7 @@ export default function BookmarkScreen() {
           }
         </TouchableOpacity>
 
-        {/* Delete button — separate sibling, guaranteed to receive its own tap */}
+        {/* Delete button - separate sibling, guaranteed to receive its own tap */}
         <TouchableOpacity
           style={[s.deleteBtn, { borderLeftColor: colors.cardBorder }]}
           onPress={() => remove(item)}
@@ -149,7 +149,7 @@ const s = StyleSheet.create({
   headerTitle: { fontSize: 22, fontWeight: 'bold' },
   headerCount: { fontSize: 13 },
   list: { padding: 16, paddingBottom: 70 },
-  // Card: outer View, children are siblings — avoids gesture conflicts from nesting
+  // Card: outer View, children are siblings - avoids gesture conflicts from nesting
   card: {
     flexDirection: 'row',
     borderRadius: 12, borderWidth: 1, marginBottom: 8, overflow: 'hidden',

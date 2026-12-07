@@ -6,18 +6,19 @@ import { useTheme } from '../context/ThemeContext';
 interface Props {
   step?: number;
   icon?: React.ComponentProps<typeof Ionicons>['name'];
-  text: string;
+  /** Plain string, or nested Text nodes (for example bold segments from RichText). */
+  text: React.ReactNode;
 }
 
 export default function StepItem({ step, icon, text }: Props) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.container, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+    <View style={[styles.container, { backgroundColor: colors.card, borderColor: colors.cardBorder, shadowColor: colors.shadow }]}>
       <View style={[styles.badge, { backgroundColor: colors.accent }]}>
         {icon ? (
-          <Ionicons name={icon} size={16} color={colors.background} />
+          <Ionicons name={icon} size={16} color={colors.onAccent} />
         ) : (
-          <Text style={[styles.badgeText, { color: colors.background }]}>{step}</Text>
+          <Text style={[styles.badgeText, { color: colors.onAccent }]}>{step}</Text>
         )}
       </View>
       <Text style={[styles.text, { color: colors.text }]}>{text}</Text>
@@ -33,7 +34,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 14,
     marginBottom: 12,
-    shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 6,

@@ -9,7 +9,7 @@ interface Props {
 export default function SpecTable({ rows }: Props) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.container, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+    <View style={[styles.container, { backgroundColor: colors.card, borderColor: colors.cardBorder, shadowColor: colors.shadow }]}>
       {rows.map((row, i) => (
         <View key={i} style={[styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: colors.cardBorder }]}>
           <Text style={[styles.label, { color: colors.textSecondary }]}>{row.label}</Text>
@@ -26,7 +26,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'hidden',
     marginBottom: 12,
-    shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 6,

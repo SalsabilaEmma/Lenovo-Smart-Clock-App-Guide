@@ -1,100 +1,53 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import mobileAds, { AdEventType, InterstitialAd, MaxAdContentRating } from 'react-native-google-mobile-ads';
-import { AD_UNITS, HIDE_ADS_FOR_SCREENSHOTS } from '../constants/admob';
+import { HIDE_ADS_FOR_SCREENSHOTS } from '../constants/admob';
+import { getRemoteAdConfig, useInitialConfigReady } from '../config/remoteAdConfig';
+import {
+  isFullscreenShowing,
+  isInCooldown,
+  markFullscreenClosed,
+  markFullscreenOpened,
+} from '../ads/fullscreenState';
 
-// Interstitial: shown on every 3rd counted navigation tap, no per-session cap, no cooldown.
-const INTERSTITIAL_EVERY_N_TAPS = 3;
-// Load-failure backoff (ms) for the interstitial; attempts stop after the last delay.
-const RETRY_DELAYS_MS = [5000, 10000, 20000, 40000, 60000];
-// No interstitial within this window after ANY full-screen ad (interstitial or app open) was opened or closed.
-const FULLSCREEN_COOLDOWN_MS = 60000;
+// Interstitial, load-on-trigger (RayNeo method):
+// - no preload at startup, no reload after CLOSED, no retry: every Nth counted tap creates a NEW InterstitialAd and loads it;
+// - it is shown only if it loads within INTERSTITIAL_FRESH_WINDOW_MS while the app is active and no full-screen ad is showing;
+//   otherwise the trigger is discarded (the Nth tap is lost, the tap counter keeps going);
+// - N = everyNTaps and the cooldown after a full-screen ad CLOSED = cooldownSec, both from RemoteAdConfig (read per tap).
+/** Load timeout AND stale check for a triggered interstitial. */
+const INTERSTITIAL_FRESH_WINDOW_MS = 5000;
+const TAG = '[AdTrigger]';
+
+interface Pending {
+  ad: InterstitialAd;
+  triggeredAt: number;
+  unsubs: Array<() => void>;
+  timer: ReturnType<typeof setTimeout> | null;
+  shown: boolean;
+  opened: boolean;
+}
 
 interface AdContextValue {
   recordTap: () => void;
   initialized: boolean;
-  /** True while the interstitial is on screen (App Open must not show over it). */
-  isInterstitialShowingRef: React.MutableRefObject<boolean>;
-  /** Call when a full-screen ad (app open) opens or closes, so the interstitial cooldown applies after it. */
-  markFullscreenAd: () => void;
 }
 
 const AdContext = createContext<AdContextValue>({
   recordTap: () => {},
   initialized: false,
-  isInterstitialShowingRef: { current: false },
-  markFullscreenAd: () => {},
 });
 
 export function AdProvider({ children }: { children: React.ReactNode }) {
   const [initialized, setInitialized] = useState(false);
+  // First launch: wait (max 3 s) for the remote fetch before initializing ads, so every format uses the session config.
+  const ready = useInitialConfigReady();
   const tapCount = useRef(0);
-  const interstitialRef = useRef<InterstitialAd | null>(null);
-  const loadedRef = useRef(false);
-  const loadingRef = useRef(false);
-  const attemptRef = useRef(0);
-  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const mounted = useRef(true);
-  const isInterstitialShowingRef = useRef(false);
-  const lastFullscreenAdAtRef = useRef(0);
-  const markFullscreenAd = useCallback(() => {
-    lastFullscreenAdAtRef.current = Date.now();
-  }, []);
-
-  const clearRetryTimer = () => {
-    if (retryTimer.current) {
-      clearTimeout(retryTimer.current);
-      retryTimer.current = null;
-    }
-  };
-
-  const loadWithBackoff = useCallback((attempt: number) => {
-    const ad = interstitialRef.current;
-    if (!ad || !mounted.current) return;
-    if (loadingRef.current && attempt === 0) return;
-    loadingRef.current = true;
-    attemptRef.current = attempt;
-    try {
-      ad.load();
-    } catch (_) {
-      loadingRef.current = false;
-    }
-  }, []);
+  const pendingRef = useRef<Pending | null>(null);
 
   useEffect(() => {
-    mounted.current = true;
-    const interstitial = InterstitialAd.createForAdRequest(AD_UNITS.INTERSTITIAL, {
-      requestNonPersonalizedAdsOnly: true,
-    });
-    interstitialRef.current = interstitial;
-
-    const unsubLoaded = interstitial.addAdEventListener(AdEventType.LOADED, () => {
-      loadedRef.current = true;
-      loadingRef.current = false;
-    });
-    const unsubOpened = interstitial.addAdEventListener(AdEventType.OPENED, () => {
-      isInterstitialShowingRef.current = true;
-      lastFullscreenAdAtRef.current = Date.now();
-    });
-    const unsubClosed = interstitial.addAdEventListener(AdEventType.CLOSED, () => {
-      isInterstitialShowingRef.current = false;
-      lastFullscreenAdAtRef.current = Date.now();
-      loadedRef.current = false;
-      loadingRef.current = false;
-      clearRetryTimer();
-      loadWithBackoff(0);
-    });
-    const unsubError = interstitial.addAdEventListener(AdEventType.ERROR, () => {
-      isInterstitialShowingRef.current = false;
-      loadedRef.current = false;
-      const attempt = attemptRef.current;
-      if (!mounted.current || attempt >= RETRY_DELAYS_MS.length) {
-        loadingRef.current = false;
-        return;
-      }
-      clearRetryTimer();
-      retryTimer.current = setTimeout(() => loadWithBackoff(attempt + 1), RETRY_DELAYS_MS[attempt]);
-    });
-
+    if (!ready) return;
+    let alive = true;
     (async () => {
       try {
         await mobileAds().setRequestConfiguration({
@@ -104,46 +57,166 @@ export function AdProvider({ children }: { children: React.ReactNode }) {
           testDeviceIdentifiers: ['C6C2F55B99203BECE2B282A8B1C58405', '077129D9273838627D39D8F07523C5E6', 'EMULATOR'],
         });
         await mobileAds().initialize();
-        if (!mounted.current) return;
-        setInitialized(true);
-        loadWithBackoff(0);
+        if (alive) setInitialized(true);
       } catch (_) {
         // Silently fail - ads must never block app usage.
       }
     })();
-
     return () => {
-      mounted.current = false;
-      clearRetryTimer();
-      unsubLoaded();
-      unsubOpened();
-      unsubClosed();
-      unsubError();
+      alive = false;
     };
-  }, [loadWithBackoff]);
+  }, [ready]);
 
+  // Tear down the current trigger: timer, listeners, pending slot.
+  const cleanup = useCallback(() => {
+    const p = pendingRef.current;
+    if (!p) return;
+    if (p.timer) clearTimeout(p.timer);
+    p.unsubs.forEach((unsub) => {
+      try {
+        unsub();
+      } catch (_) {}
+    });
+    pendingRef.current = null;
+  }, []);
+
+  const discard = useCallback(
+    (reason: string) => {
+      const p = pendingRef.current;
+      if (!p) return;
+      if (__DEV__) console.log(`${TAG} discard reason=${reason} elapsedMs=${Date.now() - p.triggeredAt}`);
+      // If our ad is on screen we will no longer hear CLOSED; release the shared flag.
+      if (p.opened) markFullscreenClosed();
+      cleanup();
+    },
+    [cleanup],
+  );
+
+  const startTrigger = useCallback(() => {
+    // Unit resolved at trigger time from RemoteAdConfig (JSON, cache or bundled default; __DEV__ serves the test unit).
+    const unitId = getRemoteAdConfig().interstitial.unitId;
+    let ad: InterstitialAd;
+    try {
+      ad = InterstitialAd.createForAdRequest(unitId, { requestNonPersonalizedAdsOnly: true });
+    } catch (_) {
+      return;
+    }
+    const p: Pending = {
+      ad,
+      triggeredAt: Date.now(),
+      unsubs: [],
+      timer: null,
+      shown: false,
+      opened: false,
+    };
+    const isCurrent = () => pendingRef.current !== null && pendingRef.current.ad === ad;
+
+    p.unsubs.push(
+      ad.addAdEventListener(AdEventType.LOADED, () => {
+        if (!isCurrent()) return;
+        const cur = pendingRef.current as Pending;
+        const elapsed = Date.now() - cur.triggeredAt;
+        let reason: string | null = null;
+        if (elapsed >= INTERSTITIAL_FRESH_WINDOW_MS) reason = 'stale';
+        else if (AppState.currentState !== 'active') reason = 'not_active';
+        else if (isFullscreenShowing()) reason = 'fullscreen_showing';
+        if (reason) {
+          discard(reason);
+          return;
+        }
+        if (cur.timer) {
+          clearTimeout(cur.timer);
+          cur.timer = null;
+        }
+        cur.shown = true;
+        if (__DEV__) console.log(`${TAG} loaded show elapsedMs=${elapsed}`);
+        try {
+          ad.show().catch(() => {
+            if (isCurrent()) discard('show_failed');
+          });
+        } catch (_) {
+          if (isCurrent()) discard('show_failed');
+        }
+      }),
+    );
+    p.unsubs.push(
+      ad.addAdEventListener(AdEventType.OPENED, () => {
+        if (!isCurrent()) return;
+        (pendingRef.current as Pending).opened = true;
+        markFullscreenOpened();
+      }),
+    );
+    p.unsubs.push(
+      ad.addAdEventListener(AdEventType.CLOSED, () => {
+        if (!isCurrent()) return;
+        if (__DEV__) console.log(`${TAG} closed`);
+        markFullscreenClosed();
+        cleanup();
+      }),
+    );
+    p.unsubs.push(
+      ad.addAdEventListener(AdEventType.ERROR, (error) => {
+        if (!isCurrent()) return;
+        if (__DEV__) {
+          const code = (error as { code?: string } | undefined)?.code ?? 'unknown';
+          console.log(`${TAG} error code=${code}`);
+        }
+        if ((pendingRef.current as Pending).opened) {
+          markFullscreenClosed();
+          cleanup();
+        } else {
+          discard('error');
+        }
+      }),
+    );
+
+    p.timer = setTimeout(() => {
+      if (isCurrent()) discard('timeout');
+    }, INTERSTITIAL_FRESH_WINDOW_MS);
+
+    pendingRef.current = p;
+    if (__DEV__) console.log(`${TAG} trigger start tap=${tapCount.current}`);
+    try {
+      ad.load();
+    } catch (_) {
+      discard('error');
+    }
+  }, [cleanup, discard]);
+
+  // ONE AppState listener: going to background before the ad is shown discards the trigger. Once shown it is kept.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (next) => {
+      const p = pendingRef.current;
+      if (next !== 'active' && p && !p.shown) discard('background');
+    });
+    return () => {
+      sub.remove();
+      discard('unmount');
+    };
+  }, [discard]);
+
+  // Call (do not await) in onPress of content-navigation buttons, before navigate(). Never blocks navigation.
   const recordTap = useCallback(() => {
     tapCount.current += 1;
-    if (HIDE_ADS_FOR_SCREENSHOTS || !initialized || tapCount.current % INTERSTITIAL_EVERY_N_TAPS !== 0) return;
-    // Cooldown: skip this show (the tap counter is not reset) if a full-screen ad was opened or closed less than 60 s ago.
-    if (Date.now() - lastFullscreenAdAtRef.current < FULLSCREEN_COOLDOWN_MS) return;
-    const ad = interstitialRef.current;
-    if (loadedRef.current && ad) {
-      try {
-        ad.show();
-      } catch (_) {}
-    } else {
-      // Nothing loaded (earlier load failed or retries ran out): start a fresh load cycle.
-      clearRetryTimer();
-      loadingRef.current = false;
-      loadWithBackoff(0);
+    const cfg = getRemoteAdConfig().interstitial;
+    if (tapCount.current % cfg.everyNTaps !== 0) return;
+    if (HIDE_ADS_FOR_SCREENSHOTS || !cfg.enabled || !initialized) return;
+    if (pendingRef.current) {
+      if (__DEV__) console.log(`${TAG} skip reason=pending`);
+      return;
     }
-  }, [initialized, loadWithBackoff]);
+    if (isFullscreenShowing()) {
+      if (__DEV__) console.log(`${TAG} skip reason=showing`);
+      return;
+    }
+    if (isInCooldown()) {
+      if (__DEV__) console.log(`${TAG} skip reason=cooldown`);
+      return;
+    }
+    startTrigger();
+  }, [initialized, startTrigger]);
 
-  const value = useMemo(
-    () => ({ recordTap, initialized, isInterstitialShowingRef, markFullscreenAd }),
-    [recordTap, initialized, markFullscreenAd],
-  );
+  const value = useMemo(() => ({ recordTap, initialized }), [recordTap, initialized]);
 
   return <AdContext.Provider value={value}>{children}</AdContext.Provider>;
 }

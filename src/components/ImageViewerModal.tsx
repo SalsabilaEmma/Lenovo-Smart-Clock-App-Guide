@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Modal, TouchableOpacity, Image, StyleSheet, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../context/ThemeContext';
+import { withAlpha } from '../theme/colors';
 
 const { width: W, height: H } = Dimensions.get('window');
 
@@ -17,7 +19,11 @@ interface Props {
   onClose: () => void;
 }
 
+// The photo viewer stays dark in both themes on purpose (photo on black);
+// overlay / onOverlay are the same in both palettes.
 export default function ImageViewerModal({ visible, images, startIndex, onClose }: Props) {
+  const { colors } = useTheme();
+  const onOverlay = colors.onOverlay;
   const [index, setIndex] = useState(startIndex);
 
   useEffect(() => {
@@ -33,17 +39,22 @@ export default function ImageViewerModal({ visible, images, startIndex, onClose 
 
   return (
     <Modal visible={visible} transparent statusBarTranslucent animationType="fade" onRequestClose={onClose}>
-      <View style={s.overlay}>
-        <TouchableOpacity style={s.closeBtn} onPress={onClose}>
-          <Ionicons name="close" size={28} color="#fff" />
+      <View style={[s.overlay, { backgroundColor: withAlpha(colors.overlay, 0.95) }]}>
+        <TouchableOpacity
+          style={[s.closeBtn, { backgroundColor: withAlpha(onOverlay, 0.15) }]}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel="Close photo viewer"
+        >
+          <Ionicons name="close" size={28} color={onOverlay} />
         </TouchableOpacity>
 
         {current && (
           <>
             <Image source={current.image} style={s.fullImg} resizeMode="contain" />
             <View style={s.viewerMeta}>
-              <Text style={s.viewerTitle}>{current.title}</Text>
-              {!!current.subtitle && <Text style={s.viewerCaption}>{current.subtitle}</Text>}
+              <Text style={[s.viewerTitle, { color: onOverlay }]}>{current.title}</Text>
+              {!!current.subtitle && <Text style={[s.viewerCaption, { color: withAlpha(onOverlay, 0.65) }]}>{current.subtitle}</Text>}
             </View>
           </>
         )}
@@ -51,24 +62,30 @@ export default function ImageViewerModal({ visible, images, startIndex, onClose 
         {images.length > 1 && (
           <>
             <TouchableOpacity
-              style={[s.arrowBtn, s.arrowLeft, isFirst && s.arrowDisabled]}
+              style={[s.arrowBtn, s.arrowLeft, { backgroundColor: withAlpha(colors.overlay, 0.4) }, isFirst && s.arrowDisabled]}
               onPress={goPrev}
               disabled={isFirst}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Previous photo"
+              accessibilityState={{ disabled: isFirst }}
             >
-              <Ionicons name="chevron-back" size={28} color="#fff" />
+              <Ionicons name="chevron-back" size={28} color={onOverlay} />
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[s.arrowBtn, s.arrowRight, isLast && s.arrowDisabled]}
+              style={[s.arrowBtn, s.arrowRight, { backgroundColor: withAlpha(colors.overlay, 0.4) }, isLast && s.arrowDisabled]}
               onPress={goNext}
               disabled={isLast}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Next photo"
+              accessibilityState={{ disabled: isLast }}
             >
-              <Ionicons name="chevron-forward" size={28} color="#fff" />
+              <Ionicons name="chevron-forward" size={28} color={onOverlay} />
             </TouchableOpacity>
 
-            <Text style={s.counter}>{index + 1} / {images.length}</Text>
+            <Text style={[s.counter, { color: withAlpha(onOverlay, 0.55) }]}>{index + 1} / {images.length}</Text>
           </>
         )}
       </View>
@@ -79,7 +96,6 @@ export default function ImageViewerModal({ visible, images, startIndex, onClose 
 const s = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.95)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -87,7 +103,6 @@ const s = StyleSheet.create({
   closeBtn: {
     position: 'absolute', top: 56, right: 20,
     width: 44, height: 44, borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.15)',
     justifyContent: 'center', alignItems: 'center',
     zIndex: 10,
   },
@@ -100,13 +115,11 @@ const s = StyleSheet.create({
     paddingHorizontal: 24,
   },
   viewerTitle: {
-    color: '#fff',
     fontSize: 16,
     fontWeight: '700',
     textAlign: 'center',
   },
   viewerCaption: {
-    color: 'rgba(255,255,255,0.65)',
     fontSize: 14,
     marginTop: 4,
     textAlign: 'center',
@@ -114,7 +127,6 @@ const s = StyleSheet.create({
   arrowBtn: {
     position: 'absolute',
     top: '50%',
-    backgroundColor: 'rgba(0,0,0,0.4)',
     borderRadius: 20,
     padding: 8,
     marginTop: -22,
@@ -125,7 +137,6 @@ const s = StyleSheet.create({
   arrowDisabled: { opacity: 0.25 },
   counter: {
     position: 'absolute', bottom: 52,
-    color: 'rgba(255,255,255,0.4)',
     fontSize: 13,
   },
 });

@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lenovo Smart Clock App Guide — What Comes in the Box</title>
+<script>try{if(localStorage.getItem('lenovo_smart_clock-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<style>
+:root {
+  --body-bg: #d5dcec;
+  --bg: #eef1fa;
+  --surface: #ffffff;
+  --surface-2: #f4f6fc;
+  --border: #d5dcf0;
+  --text: #1a2332;
+  --text-dim: #5a6a80;
+  --accent: #0E7C86;
+  --accent-light: #0A5E66;
+  --accent-strong: #8CCBD1;
+  --accent-dim: #D8EEF0;
+  --accent-glow: rgba(14, 124, 134, 0.08);
+  --purple: #7d4fa6;
+  --purple-dim: #f1e9f8;
+  --red: #c62e44;
+  --red-dim: #fde8ec;
+  --green: #1d8a5a;
+  --green-dim: #e2f6ec;
+  --orange: #b85c00;
+  --orange-dim: #fff0dd;
+}
+
+[data-theme="dark"] {
+  --body-bg: #0a0d14;
+  --bg: #0b0f1a;
+  --surface: #111827;
+  --surface-2: #1a2332;
+  --border: #1e3a5a;
+  --text: #e2e8f0;
+  --text-dim: #8899aa;
+  --accent: #0E7C86;
+  --accent-light: #8CCBD1;
+  --accent-strong: #8CCBD1;
+  --accent-dim: #0F2E32;
+  --accent-glow: rgba(14, 124, 134, 0.12);
+  --purple: #956AB6;
+  --purple-dim: #241a33;
+  --red: #e0556a;
+  --red-dim: #2a151a;
+  --green: #4caf80;
+  --green-dim: #0d2a1a;
+  --orange: #f0a040;
+  --orange-dim: #2a1a08;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--body-bg);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  color: var(--text);
+  transition: background-color 0.3s ease;
+}
+
+.phone {
+  max-width: 420px;
+  width: 100%;
+  background: var(--bg);
+  border-radius: 24px;
+  overflow: hidden;
+  min-height: 100vh;
+  box-shadow: 0 8px 30px rgba(20, 40, 90, 0.12);
+  transition: background-color 0.3s ease;
+}
+
+.hero {
+  position: relative;
+  background: linear-gradient(135deg, #0A4A51 0%, #0E7C86 100%);
+  padding: 30px 24px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero .hero-icon {
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+
+.hero h1 {
+  font-size: 21px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.hero .sub {
+  font-size: 13px;
+  color: #d6e2ff;
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.content {
+  padding: 16px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 10px rgba(20, 40, 90, 0.05);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.card h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.card h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.card p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.card p:last-child {
+  margin-bottom: 0;
+}
+
+.takeaways {
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-strong);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+  transition: background-color 0.3s ease;
+}
+
+.takeaways-header {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-light);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.takeaways-list {
+  list-style: none;
+}
+
+.takeaways-list li {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  padding: 5px 0 5px 12px;
+  border-left: 2px solid var(--accent);
+  margin-bottom: 6px;
+}
+
+.takeaways-list li:last-child {
+  margin-bottom: 0;
+}
+
+.tip {
+  background: var(--accent-dim);
+  border-left: 3px solid var(--accent);
+  padding: 14px;
+  border-radius: 0 8px 8px 0;
+  margin: 14px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  transition: background-color 0.3s ease;
+}
+
+.warn {
+  background: var(--orange-dim);
+  border-left: 3px solid var(--orange);
+  padding: 14px;
+  border-radius: 0 8px 8px 0;
+  margin: 14px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  transition: background-color 0.3s ease;
+}
+
+.danger {
+  background: var(--red-dim);
+  border-left: 3px solid var(--red);
+  padding: 14px;
+  border-radius: 0 8px 8px 0;
+  margin: 14px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  transition: background-color 0.3s ease;
+}
+
+.success {
+  background: var(--green-dim);
+  border-left: 3px solid var(--green);
+  padding: 14px;
+  border-radius: 0 8px 8px 0;
+  margin: 14px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  transition: background-color 0.3s ease;
+}
+
+.purple-note {
+  background: var(--purple-dim);
+  border-left: 3px solid var(--purple);
+  padding: 14px;
+  border-radius: 0 8px 8px 0;
+  margin: 14px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  transition: background-color 0.3s ease;
+}
+
+.choice-btn {
+  display: block;
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  text-align: left;
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  margin-bottom: 8px;
+  transition: all 0.2s;
+}
+
+.choice-btn:hover,
+.choice-btn.selected {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+}
+
+.btn-primary {
+  display: block;
+  width: 100%;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+.btn-secondary {
+  display: block;
+  width: 100%;
+  background: var(--surface-2);
+  color: var(--accent-light);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  margin-top: 8px;
+  text-align: center;
+}
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  counter-increment: step;
+  padding: 12px 0 12px 40px;
+  position: relative;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  border-left: 2px solid var(--border);
+  margin-left: 14px;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: -16px;
+  top: 10px;
+  width: 28px;
+  height: 28px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 28px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.surface-list {
+  list-style: none;
+  margin: 8px 0;
+}
+
+.surface-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+}
+
+.surface-list li:last-child {
+  border-bottom: none;
+}
+
+.surface-list .ico {
+  flex-shrink: 0;
+  font-size: 16px;
+  margin-top: 1px;
+}
+
+.surface-list .ok {
+  color: var(--green);
+}
+
+.surface-list .no {
+  color: var(--orange);
+}
+
+.idea-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.idea {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  transition: background-color 0.3s ease;
+}
+
+.idea .emoji {
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.idea .idea-label {
+  flex: 1;
+}
+
+.idea .idea-label strong {
+  display: block;
+  font-size: 13px;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.idea .idea-label span {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.diagram {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  margin: 12px 0;
+  text-align: center;
+  transition: background-color 0.3s ease;
+}
+
+.diagram-caption {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 8px;
+}
+
+.quote-block {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-dim);
+  position: relative;
+  font-style: italic;
+  transition: background-color 0.3s ease;
+}
+
+.quote-block::before {
+  content: '"';
+  position: absolute;
+  top: 2px;
+  left: 8px;
+  font-size: 28px;
+  color: var(--accent);
+  font-style: normal;
+  line-height: 1;
+}
+
+.quote-source {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--accent-light);
+  font-style: normal;
+}
+
+.tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tag-green {
+  background: var(--green-dim);
+  color: var(--green);
+}
+
+.tag-orange {
+  background: var(--orange-dim);
+  color: var(--orange);
+}
+
+.tag-red {
+  background: var(--red-dim);
+  color: var(--red);
+}
+
+.result {
+  display: none;
+}
+
+.result.show {
+  display: block;
+}
+
+.back-link {
+  color: var(--accent-light);
+  font-size: 13px;
+  cursor: pointer;
+  margin-bottom: 12px;
+  display: inline-block;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.symptom-icon {
+  font-size: 32px;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.symptom-row {
+  display: flex;
+  align-items: center;
+}
+
+.symptom-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.symptom-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.fix-header {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.progress-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: background 0.3s;
+}
+
+.progress-dot.active {
+  background: var(--accent);
+}
+
+.progress-dot.done {
+  background: var(--green);
+}
+
+.progress-label {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.bar-wrap {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  height: 14px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+  border-radius: 8px;
+  transition: width 0.5s ease;
+}
+
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 13px;
+}
+
+.spec-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+
+.spec-table tr:last-child td {
+  border-bottom: none;
+}
+
+.spec-table td:first-child {
+  color: var(--text-dim);
+  font-weight: 500;
+  width: 40%;
+}
+
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.check-row:last-child {
+  border-bottom: none;
+}
+
+.check-row input {
+  margin-top: 3px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 16px 0;
+}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="hero">
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+    <div class="hero-icon">⏰</div>
+    <h1>What Comes in the Box</h1>
+    <p class="sub">Clock, guide and adapter</p>
+  </div>
+  <div class="content">
+
+<div class="takeaways">
+  <div class="takeaways-header">📌 Key Takeaways</div>
+  <ul class="takeaways-list">
+    <li>The box lists the <strong>clock, a Quick Start Guide and a DC adapter</strong> (Lenovo outlet page).</li>
+    <li>The Amazon page says to <strong>peel the film off</strong> before using the clock.</li>
+    <li>The Ambient Light Dock is <strong>not listed</strong> in the box. Treat it as optional.</li>
+    <li>The guide is titled Safety, Warranty &amp; Quick Start Guide.</li>
+  </ul>
+</div>
+<div class="card">
+  <h2>📦 Check your box</h2>
+<ol class="steps">
+  <li>Open the box and take out the clock.</li>
+  <li>Find the <strong>Quick Start Guide</strong> and the <strong>DC adapter</strong>.</li>
+  <li>Peel the protective film off the clock before using it.</li>
+  <li>Keep the guide nearby for setup.</li>
+</ol>
+</div>
+<div class="diagram">
+  <svg viewBox="0 0 340 156" width="100%" role="img" aria-label="Flat-lay of the clock, the Quick Start Guide and the DC adapter">
+<rect x="14" y="40" width="110" height="70" rx="12" fill="var(--surface)" stroke="var(--text-dim)" stroke-width="2" /><rect x="30.5" y="55.4" width="77.0" height="28.0" rx="4" fill="var(--accent-dim)" stroke="#0E7C86" stroke-width="1.5" /><text x="69" y="128" text-anchor="middle" font-size="10" fill="var(--text)">Smart clock</text><rect x="150" y="36" width="70" height="80" rx="4" fill="var(--surface)" stroke="var(--border)" stroke-width="2" /><line x1="160" y1="56" x2="210" y2="56" stroke="var(--border)" stroke-width="1.5" /><line x1="160" y1="68" x2="210" y2="68" stroke="var(--border)" stroke-width="1.5" /><line x1="160" y1="80" x2="195" y2="80" stroke="var(--border)" stroke-width="1.5" /><text x="185" y="128" text-anchor="middle" font-size="10" fill="var(--text)">Quick Start</text><text x="185" y="141" text-anchor="middle" font-size="10" fill="var(--text)">Guide</text><rect x="246" y="56" width="60" height="36" rx="4" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="2" /><line x1="306" y1="74" x2="326" y2="74" stroke="var(--text-dim)" stroke-width="3" /><circle cx="330" cy="74" r="3" fill="var(--text-dim)" stroke="none" stroke-width="1"/><text x="278" y="112" text-anchor="middle" font-size="10" fill="var(--text)">DC adapter</text><text x="170" y="22" text-anchor="middle" font-size="12" fill="#0E7C86" font-weight="700">In the box</text>
+  </svg>
+  <div class="diagram-caption">Generic outlines, not photos of the product.</div>
+</div>
+<div class="diagram">
+  <svg viewBox="0 0 340 146" width="100%" role="img" aria-label="Clock with a film corner peeling and a dashed optional dock">
+<rect x="40" y="30" width="130" height="80" rx="12" fill="var(--surface)" stroke="var(--text-dim)" stroke-width="2" /><rect x="59.5" y="47.6" width="91.0" height="32.0" rx="4" fill="var(--accent-dim)" stroke="#0E7C86" stroke-width="1.5" /><path d="M140,30 L170,30 L170,60 Z" fill="var(--orange-dim)" stroke="var(--orange)" stroke-width="1.5"/><text x="104" y="124" text-anchor="middle" font-size="10" fill="var(--text)">Peel the film off before using</text><rect x="196" y="40" width="124" height="52" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="2" stroke-dasharray="4 4"/><text x="258" y="62" text-anchor="middle" font-size="10" fill="var(--text)">Ambient Light Dock</text><text x="258" y="78" text-anchor="middle" font-size="9" fill="var(--text-dim)">optional, not listed</text>
+  </svg>
+  <div class="diagram-caption">The Amazon listing title says compatible with Lenovo Smart Clock Docking. The dock is sold separately.</div>
+</div>
+<div class="tip">Check the printed guide for the exact contents of your box.</div>
+  </div>
+</div>
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  try { localStorage.setItem('lenovo_smart_clock-theme', isDark ? 'light' : 'dark'); } catch (e) {}
+  updateToggleIcon();
+}
+function updateToggleIcon() {
+  const btn = document.getElementById('themeToggle');
+  if (!btn) return;
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  btn.textContent = isDark ? '☀️' : '🌙';
+}
+(function init() {
+  updateToggleIcon();
+})();
+</script>
+</body>
+</html>

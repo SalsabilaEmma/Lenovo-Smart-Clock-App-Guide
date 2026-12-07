@@ -5,10 +5,9 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
-
-// Matches app.json's native splash backgroundColor (sampled from start.png's
-// own background) so the native-splash to JS-splash handoff has no color flash.
-const NATIVE_SPLASH_BG = '#F9F5EF';
+// Matches app.json's native splash backgroundColor (sampled from start.jpg's
+// dominant edge) so the native-splash to JS-splash handoff has no color flash.
+import { NATIVE_SPLASH_BG } from '../theme/colors';
 
 const { width, height } = Dimensions.get('window');
 
@@ -18,9 +17,9 @@ export default function SplashScreen({ onFinish }: { onFinish: () => void }) {
 
   return (
     <View style={[styles.container, { backgroundColor: NATIVE_SPLASH_BG }]}>
-      <StatusBar translucent backgroundColor="transparent" barStyle="dark-content" />
+      <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
       <Image
-        source={require('../assets/images/start.png')}
+        source={require('../assets/images/start.jpg')}
         style={styles.bg}
         resizeMode="cover"
       />

@@ -20,7 +20,7 @@ interface Props {
 
 /**
  * Reference/select grid for raw-emoji item sets (mode pickers, symptom pickers,
- * obstacle lists) — not a sequential step list, so no numbered markers.
+ * obstacle lists) - not a sequential step list, so no numbered markers.
  * Column width is measured via onLayout (GeneralHeroImage's approach) rather
  * than assuming a fixed screen-width formula, since this is a shared component
  * dropped into screens with different container padding. Selected-state border
@@ -56,10 +56,14 @@ export default function IdeaGridCard({ items, selectedIndex }: Props) {
                 marginBottom: GAP,
                 backgroundColor: colors.card,
                 borderColor: selected ? colors.accent : colors.cardBorder,
+                shadowColor: colors.shadow,
               },
             ]}
             onPress={item.onPress}
             activeOpacity={item.onPress ? 0.8 : 1}
+            accessibilityRole={item.onPress ? 'button' : undefined}
+            accessibilityLabel={item.subtitle ? `${item.title}. ${item.subtitle}` : item.title}
+            accessibilityState={item.onPress ? { selected } : undefined}
           >
             <Text style={s.emoji}>{item.emoji}</Text>
             <Text style={[s.title, { color: colors.text }]} numberOfLines={2}>{item.title}</Text>
@@ -79,7 +83,6 @@ const s = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     padding: 14,
-    shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 6,
